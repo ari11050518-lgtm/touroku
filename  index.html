@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登録販売者クイズ 統合版</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --surface2: #f0ebe2;
+    --primary: #3a3a3a;
+    --primary-dark: #1f1f1f;
+    --accent: #6a6a6a;
+    --accent-light: #b0b0b0;
+    --danger: #c0392b;
+    --text: #2c2c2c;
+    --text-light: #666;
+    --border: #d8d2c8;
+    --correct: #e8f5e9;
+    --correct-border: #4caf50;
+    --wrong: #fdecea;
+    --wrong-border: #e57373;
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+
+  /* ── 章別テーマ（body classで上書き） ── */
+  body.ch1 {
+    --bg: #faf6f0; --surface: #ffffff; --surface2: #f5efe6;
+    --primary: #5c8a6e; --primary-dark: #3d6650;
+    --accent: #d4763b; --accent-light: #f0a872;
+    --border: #e0d8cc;
+  }
+  body.ch2 {
+    --bg: #f0f6fb; --surface: #ffffff; --surface2: #e3eef8;
+    --primary: #4a72a8; --primary-dark: #2f5183;
+    --accent: #e08a3e; --accent-light: #f0b673;
+    --border: #cfdcea;
+  }
+  body.ch3 {
+    --bg: #faf2e6; --surface: #ffffff; --surface2: #f3e6cf;
+    --primary: #c07830; --primary-dark: #8c521a;
+    --accent: #6b8e4e; --accent-light: #a5c478;
+    --border: #e6d2b3;
+  }
+  body.ch4 {
+    --bg: #f4f0fa; --surface: #ffffff; --surface2: #e8e0f3;
+    --primary: #6b48c8; --primary-dark: #4a2da0;
+    --accent: #c8884a; --accent-light: #e3b07a;
+    --border: #d8cce8;
+  }
+  body.ch5 {
+    --bg: #fdf6f2; --surface: #ffffff; --surface2: #f8ece4;
+    --primary: #c0522a; --primary-dark: #8f3419;
+    --accent: #d97041; --accent-light: #f0b492;
+    --border: #e8cfc0;
+  }
+  body.all {
+    --bg: #f5f4f1; --surface: #ffffff; --surface2: #e8e6e2;
+    --primary: #3a3a3a; --primary-dark: #1f1f1f;
+    --accent: #6a6a6a; --accent-light: #b0b0b0;
+    --border: #d8d2c8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    transition: background 0.3s;
+  }
+
+  .header {
+    text-align: center;
+    padding: 28px 20px 20px;
+    margin-bottom: 20px;
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .header p { font-size: 13px; color: var(--text-light); }
+
+  /* ── トップ画面（6カード） ── */
+  #top-screen { max-width: 600px; margin: 0 auto; }
+  .top-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .top-card:hover { transform: translateY(-2px); }
+  .top-card .top-chip {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: white;
+    flex-shrink: 0;
+  }
+  .top-card.ch1 { border-left: 5px solid #5c8a6e; }
+  .top-card.ch1 .top-chip { background: #5c8a6e; }
+  .top-card.ch1:hover { border-color: #5c8a6e; }
+  .top-card.ch2 { border-left: 5px solid #4a72a8; }
+  .top-card.ch2 .top-chip { background: #4a72a8; }
+  .top-card.ch2:hover { border-color: #4a72a8; }
+  .top-card.ch3 { border-left: 5px solid #c07830; }
+  .top-card.ch3 .top-chip { background: #c07830; }
+  .top-card.ch3:hover { border-color: #c07830; }
+  .top-card.ch4 { border-left: 5px solid #6b48c8; }
+  .top-card.ch4 .top-chip { background: #6b48c8; }
+  .top-card.ch4:hover { border-color: #6b48c8; }
+  .top-card.ch5 { border-left: 5px solid #c0522a; }
+  .top-card.ch5 .top-chip { background: #c0522a; }
+  .top-card.ch5:hover { border-color: #c0522a; }
+  .top-card.all { border-left: 5px solid #3a3a3a; }
+  .top-card.all .top-chip { background: #3a3a3a; }
+  .top-card.all:hover { border-color: #3a3a3a; }
+  .top-card .top-body { flex: 1; }
+  .top-card .top-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px; font-weight: 600; margin-bottom: 2px;
+  }
+  .top-card .top-desc { font-size: 12px; color: var(--text-light); }
+
+  /* ── 章サブメニュー ── */
+  #mode-screen { max-width: 500px; margin: 0 auto; }
+  .mode-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .mode-card .mode-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mode-card .mode-desc { font-size: 13px; color: var(--text-light); }
+  .mode-card.stingy { border-color: var(--danger); }
+  .mode-card.stingy .mode-title { color: var(--danger); }
+  .mode-card.disabled { opacity: 0.4; pointer-events: none; }
+  .stingy-count {
+    background: var(--danger);
+    color: white;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  /* ── stats bar ── */
+  .stats-bar {
+    max-width: 600px;
+    margin: 0 auto 16px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .stat-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .stat-num { font-weight: 700; font-size: 16px; }
+  .stat-num.green { color: var(--primary); }
+  .stat-num.red { color: var(--danger); }
+  .stat-num.orange { color: var(--accent); }
+  .progress-wrap { flex: 1; min-width: 120px; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent-light));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .progress-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+
+  /* ── クイズ画面 ── */
+  #quiz-screen { max-width: 600px; margin: 0 auto; }
+  .quiz-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .q-num { font-size: 13px; color: var(--text-light); }
+  .q-tag { font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 500; }
+
+  /* ── タグカラー（章スコープで衝突回避） ── */
+  /* 第1章 */
+  .tag-term    { background: #e8f5e9; color: #2e7d32; }
+  .tag-meaning { background: #e3f2fd; color: #1565c0; }
+  /* 第2章 */
+  .tag-organ { background: #e8f0fe; color: #1a56cc; }
+  body.ch2 .tag-drug { background: #e8f5e9; color: #2e7d32; }
+  .tag-side  { background: #fce4ec; color: #ad1457; }
+  /* 第3章 */
+  .tag-kaze    { background: #fff3e0; color: #e65100; }
+  .tag-pain    { background: #fce4ec; color: #880e4f; }
+  .tag-stomach { background: #e8f5e9; color: #1b5e20; }
+  .tag-heart   { background: #f3e5f5; color: #4a148c; }
+  .tag-allergy { background: #e3f2fd; color: #0d47a1; }
+  .tag-skin    { background: #e0f2f1; color: #004d40; }
+  .tag-eye     { background: #fff8e1; color: #f57f17; }
+  .tag-vitamin { background: #fbe9e7; color: #bf360c; }
+  .tag-kampo   { background: #f1f8e9; color: #33691e; }
+  /* 第4章 */
+  .tag-law   { background: #ede7f6; color: #4a148c; }
+  .tag-class { background: #e8eaf6; color: #1a237e; }
+  .tag-shop  { background: #e3f2fd; color: #0d47a1; }
+  .tag-info  { background: #e8f5e9; color: #1b5e20; }
+  .tag-label { background: #fff8e1; color: #f57f17; }
+  .tag-food  { background: #fce4ec; color: #880e4f; }
+  .tag-ad    { background: #fbe9e7; color: #bf360c; }
+  .tag-admin { background: #f3e5f5; color: #6a1b9a; }
+  /* 第5章 */
+  .tag-doc    { background: #fce4ec; color: #880e4f; }
+  .tag-safety { background: #fff3e0; color: #e65100; }
+  .tag-relief { background: #e8f5e9; color: #1b5e20; }
+  body.ch5 .tag-drug { background: #e3f2fd; color: #0d47a1; }
+  body.all .tag-drug { background: #e3f2fd; color: #0d47a1; }
+  .tag-act    { background: #f3e5f5; color: #6a1b9a; }
+  /* 苦手 */
+  .tag-stingy { background: #fdecea; color: var(--danger); }
+
+  .question-text {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .hint-box {
+    background: var(--surface2);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: #444;
+    line-height: 1.7;
+  }
+  .hint-box .hint-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    text-align: left;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled):not(.selected) {
+    border-color: var(--primary);
+    background: var(--surface2);
+    transform: translateX(3px);
+  }
+  .choice-btn.selected { border-color: var(--accent); background: var(--surface2); }
+  .choice-btn.selected .choice-label { background: var(--accent); color: white; border-color: var(--accent); }
+  .confirm-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    animation: fadeIn 0.2s ease;
+    transition: background 0.2s;
+  }
+  .confirm-btn:hover { background: var(--primary-dark); }
+  .choice-btn .choice-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: white;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .choice-btn.correct { background: var(--correct); border-color: var(--correct-border); }
+  .choice-btn.correct .choice-label { background: #4caf50; color: white; border-color: #4caf50; }
+  .choice-btn.wrong { background: var(--wrong); border-color: var(--wrong-border); }
+  .choice-btn.wrong .choice-label { background: #e57373; color: white; border-color: #e57373; }
+  .choice-btn:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .explanation strong { color: var(--primary-dark); }
+  .result-badge { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .result-badge.ok { color: #2e7d32; }
+  .result-badge.ng { color: var(--danger); }
+
+  .next-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .next-btn:hover { background: var(--primary-dark); }
+  .next-btn.accent { background: var(--accent); }
+  .next-btn.accent:hover { background: var(--primary-dark); }
+
+  /* ── 結果画面 ── */
+  #result-screen { max-width: 500px; margin: 0 auto; text-align: center; }
+  .result-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 32px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+  .result-title { font-family: 'Shippori Mincho', serif; font-size: 20px; margin-bottom: 8px; font-weight: 600; }
+  .result-detail { font-size: 13px; color: var(--text-light); margin-bottom: 20px; }
+  .stingy-notice { background: #fdecea; border-radius: 10px; padding: 14px; margin-bottom: 16px; font-size: 13px; color: var(--danger); }
+  .stingy-notice strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .btn-row { display: flex; flex-direction: column; gap: 10px; }
+  .btn-secondary {
+    padding: 12px;
+    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 0;
+    margin-bottom: 16px;
+    font-family: 'Noto Sans JP', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .back-btn:hover { color: var(--primary); }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .quiz-card { padding: 18px; }
+    .question-text { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">登録販売者試験対策</div>
+  <h1 id="header-title">統合クイズ</h1>
+  <p id="header-sub">全5章 + 総合モード</p>
+</div>
+
+<!-- ── トップ画面 ── -->
+<div id="top-screen">
+  <div class="top-card ch1" onclick="enterChapter(1)">
+    <div class="top-chip">1章</div>
+    <div class="top-body">
+      <div class="top-title">医薬品に共通する特性と基本的な知識</div>
+      <div class="top-desc">30問　／　苦手 <span id="top-stingy-1">0</span>問</div>
+    </div>
+  </div>
+  <div class="top-card ch2" onclick="enterChapter(2)">
+    <div class="top-chip">2章</div>
+    <div class="top-body">
+      <div class="top-title">人体の働きと医薬品</div>
+      <div class="top-desc">30問　／　苦手 <span id="top-stingy-2">0</span>問</div>
+    </div>
+  </div>
+  <div class="top-card ch3" onclick="enterChapter(3)">
+    <div class="top-chip">3章</div>
+    <div class="top-body">
+      <div class="top-title">主な医薬品とその作用</div>
+      <div class="top-desc">40問　／　苦手 <span id="top-stingy-3">0</span>問</div>
+    </div>
+  </div>
+  <div class="top-card ch4" onclick="enterChapter(4)">
+    <div class="top-chip">4章</div>
+    <div class="top-body">
+      <div class="top-title">薬事関係法規・制度</div>
+      <div class="top-desc">35問　／　苦手 <span id="top-stingy-4">0</span>問</div>
+    </div>
+  </div>
+  <div class="top-card ch5" onclick="enterChapter(5)">
+    <div class="top-chip">5章</div>
+    <div class="top-body">
+      <div class="top-title">医薬品の適正使用と安全対策</div>
+      <div class="top-desc">35問　／　苦手 <span id="top-stingy-5">0</span>問</div>
+    </div>
+  </div>
+  <div class="top-card all" onclick="enterChapter('all')">
+    <div class="top-chip">総合</div>
+    <div class="top-body">
+      <div class="top-title">全170問シャッフル</div>
+      <div class="top-desc">全章ランダム　／　苦手 <span id="top-stingy-all">0</span>問</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 章サブメニュー ── -->
+<div id="mode-screen" style="display:none;">
+  <button class="back-btn" onclick="backToTop()">← トップへ</button>
+  <div class="mode-card" onclick="startQuiz('all')">
+    <div class="mode-title">📚 全問モード</div>
+    <div class="mode-desc"><span id="all-mode-desc">問題をランダムに出題します</span></div>
+  </div>
+  <div class="mode-card stingy" id="stingy-mode-btn" onclick="startQuiz('stingy')">
+    <div class="mode-title">
+      🎯 苦手集中モード
+      <span class="stingy-count" id="stingy-count-badge">0問</span>
+    </div>
+    <div class="mode-desc">間違えた問題だけを集中して練習します</div>
+  </div>
+</div>
+
+<!-- ── stats bar ── -->
+<div id="stats-bar" class="stats-bar" style="display:none;">
+  <div class="stat-item">
+    <span>✅</span>
+    <span class="stat-num green" id="correct-count">0</span>
+    <span style="font-size:12px;color:var(--text-light)">正解</span>
+  </div>
+  <div class="stat-item">
+    <span>❌</span>
+    <span class="stat-num red" id="wrong-count">0</span>
+    <span style="font-size:12px;color:var(--text-light)">不正解</span>
+  </div>
+  <div class="stat-item">
+    <span>😓</span>
+    <span class="stat-num orange" id="stingy-count-bar">0</span>
+    <span style="font-size:12px;color:var(--text-light)">苦手</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label" id="progress-label">0 / 0</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ── クイズ画面 ── -->
+<div id="quiz-screen" style="display:none;">
+  <button class="back-btn" onclick="backToMenu()">← メニューへ</button>
+  <div class="quiz-card" id="quiz-card">
+    <div class="q-meta">
+      <span class="q-num" id="q-num"></span>
+      <span class="q-tag" id="q-tag"></span>
+      <span class="q-tag tag-stingy" id="stingy-tag" style="display:none;">😓 苦手</span>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div id="hint-area"></div>
+    <div class="choices" id="choices"></div>
+    <div id="explanation" class="explanation" style="display:none;"></div>
+    <button class="next-btn" id="next-btn" style="display:none;" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+</div>
+
+<!-- ── 結果画面 ── -->
+<div id="result-screen" style="display:none;">
+  <div class="result-card">
+    <div class="score-circle" id="score-circle"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-detail" id="result-detail"></div>
+    <div id="stingy-notice" style="display:none;" class="stingy-notice">
+      <strong>😓 苦手問題が登録されました</strong>
+      <span id="stingy-notice-text"></span>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="next-btn" onclick="startQuiz('all')">📚 もう一度（全問）</button>
+    <button class="next-btn accent" id="retry-stingy-btn" onclick="startQuiz('stingy')" style="display:none;">🎯 苦手問題を練習する</button>
+    <button class="btn-secondary" onclick="backToMenu()">← メニューへ戻る</button>
+    <button class="btn-secondary" onclick="backToTop()">⌂ トップへ</button>
+  </div>
+</div>
+
+<script>
+// ============================
+// 問題データ（170問）
+// ============================
+const allQuestions = [
+{
+    id: "ch1-1", chapter: 1, category: "医薬品の本質", tagClass: "tag-meaning",
+    q: "医薬品の本質について正しいものはどれか？",
+    choices: ["生体が本来必要とする栄養素である", "人体にとっては本来、異物（外来物）である", "体内で自然に産生されるホルモンである", "消化を助ける体内酵素の一種である"],
+    ans: 1,
+    hint: "💡 だから副作用が起きる。体にとって「よそ者」だから反応が出る。",
+    exp: "医薬品は人体にとって本来<strong>異物（外来物）</strong>であるため、薬効だけでなく副作用が生じる可能性があります。"
+  },
+  {
+    id: "ch1-2", chapter: 1, category: "医薬品の本質", tagClass: "tag-term",
+    q: "「一般用医薬品」の定義として正しいものはどれか？",
+    choices: [
+      "薬剤師が管理し、薬局のみで販売できる医薬品",
+      "人体への作用が著しくなく、需要者自身の選択により使用されることが目的の医薬品",
+      "医師の診察を受けた上で、処方箋に基づき使用する医薬品",
+      "副作用リスクが高く、要指導医薬品に分類される医薬品"
+    ],
+    ans: 1,
+    hint: "💡 ドラッグストアで自分で選んで買えるもの。「著しくない」がキーワード。",
+    exp: "一般用医薬品は「<strong>効能・効果において人体に対する作用が著しくないもの</strong>で、薬剤師その他の医薬関係者から提供された情報に基づく需要者の選択により使用されることが目的のもの」と定義されています（要指導医薬品を除く）。"
+  },
+  {
+    id: "ch1-3", chapter: 1, category: "リスク評価", tagClass: "tag-meaning",
+    q: "動物実験で通常は毒性が現れない最大の量を何というか？",
+    choices: ["最小有効量（MED）", "無毒性量（NOAEL）", "最大耐量（MTD）", "半数致死量（LD50）"],
+    ans: 1,
+    hint: "💡 NOAEL＝「No Observed Adverse Effect Level」。毒性が「現れない」最大量。",
+    exp: "<strong>無毒性量（NOAEL：No Observed Adverse Effect Level）</strong>は、動物実験で通常毒性が現れない最大の量です。ヒトが長期・継続的に摂取しても安全な量（一日摂取許容量、ADI）の算出に使われます。"
+  },
+  {
+    id: "ch1-4", chapter: 1, category: "リスク評価", tagClass: "tag-term",
+    q: "「半数致死量（LD50）」の説明として正しいものはどれか？",
+    choices: [
+      "ヒトが継続摂取しても安全とされる一日あたりの最大量",
+      "投与した動物の半数が死亡する用量で、毒性の指標となるもの",
+      "動物実験で毒性が現れない最大の量",
+      "薬理作用が初めて現れる最小の有効量"
+    ],
+    ans: 1,
+    hint: "💡 LD50＝Lethal Dose 50%。「半数」が「死亡」する量。数字が小さいほど毒性が強い。",
+    exp: "<strong>半数致死量（LD50）</strong>は、動物実験で投与した動物の<strong>半数が死亡する用量</strong>です。薬の毒性の指標として用いられます。"
+  },
+  {
+    id: "ch1-5", chapter: 1, category: "健康食品", tagClass: "tag-meaning",
+    q: "「特定保健用食品（トクホ）」の説明として正しいものはどれか？",
+    choices: [
+      "事業者が届け出のみで機能性を表示できる食品",
+      "消費者庁長官の許可を受け、科学的根拠に基づき保健の目的に役立つことが認められた食品",
+      "医師の処方に基づいて使用する治療目的の食品",
+      "国が安全性のみを確認し、有効性は事業者が表示する食品"
+    ],
+    ans: 1,
+    hint: "💡 トクホ＝「許可」が必要。消費者庁長官が個別に審査・許可する。",
+    exp: "<strong>特定保健用食品（トクホ）</strong>は、消費者庁長官の許可を受けた食品で、科学的根拠に基づき特定の保健の目的に役立つことが認められています。ただし医薬品ではなく、病気の治療に使用できません。"
+  },
+  {
+    id: "ch1-6", chapter: 1, category: "健康食品", tagClass: "tag-term",
+    q: "「機能性表示食品」の説明として正しいものはどれか？",
+    choices: [
+      "消費者庁長官の個別審査・許可を受けて機能性を表示する食品",
+      "事業者が科学的根拠に基づき機能性を表示し、消費者庁長官への届け出が必要な食品",
+      "国が安全性と有効性の両方を審査・確認した食品",
+      "医薬品に準じた基準で製造・管理が求められる食品"
+    ],
+    ans: 1,
+    hint: "💡 機能性表示食品＝「届け出」だけでOK。トクホ（許可）より簡単な分、責任は事業者が負う。",
+    exp: "<strong>機能性表示食品</strong>は、事業者が自らの責任において科学的根拠に基づき機能性を表示した食品です。国の審査を受けるトクホと異なり、<strong>消費者庁長官への届け出</strong>で販売できます。"
+  },
+  {
+    id: "ch1-7", chapter: 1, category: "副作用", tagClass: "tag-term",
+    q: "副作用に関する記述として正しいものはどれか？",
+    choices: [
+      "用法・用量を守って使用すれば副作用は絶対に生じない",
+      "十分注意して使用した場合でも副作用は起こり得る",
+      "副作用は必ず添付文書に記載されており、未知のものは存在しない",
+      "副作用は軽度なものに限られ、死亡に至ることはない"
+    ],
+    ans: 1,
+    hint: "💡 「絶対に生じない」「必ず記載」「死亡しない」は全部×。副作用はゼロにできない。",
+    exp: "副作用は、眠気・口渇等の軽いものから死亡に至る重大なものまで様々です。<strong>医薬品を十分注意して使用しても起こり得る</strong>ものであり、科学的に解明されていない未知のものが生じる場合もあります。"
+  },
+  {
+    id: "ch1-8", chapter: 1, category: "副作用", tagClass: "tag-meaning",
+    q: "「一次的な副作用（副反応）」の説明として正しいものはどれか？",
+    choices: [
+      "アレルギー反応によって生じる免疫介在性の副作用",
+      "薬の薬理作用に基づいて生じる副作用",
+      "長期連用によってのみ蓄積的に生じる副作用",
+      "添加物や賦形剤が原因で生じる非薬理学的副作用"
+    ],
+    ans: 1,
+    hint: "💡 一次的＝薬の「本来の薬理作用」そのものから生じる副作用。抗ヒスタミン薬の眠気が典型例。",
+    exp: "<strong>一次的な副作用（副反応）</strong>は、薬の薬理作用に基づく副作用です。例えば抗ヒスタミン薬による眠気などです。対して、アレルギーによるものは過敏反応（アレルギー性副作用）と呼ばれます。"
+  },
+  {
+    id: "ch1-9", chapter: 1, category: "相互作用", tagClass: "tag-term",
+    q: "複数の薬を使用したとき、各薬の作用の総和を超えて作用が増強される現象はどれか？",
+    choices: ["拮抗作用", "相加作用", "相乗作用", "競合阻害作用"],
+    ans: 2,
+    hint: "💡 相加＝1+1=2、相乗＝1+1=3以上。「総和を超える」なら相乗。",
+    exp: "<strong>相乗作用</strong>は、複数の薬を使用したときに、それぞれの薬の作用を足した以上の効果が現れることです。<strong>相加作用</strong>は単純に効果が足し算されることを指します。どちらも作用が増強されますが、相乗作用の方が程度が大きいです。"
+  },
+  {
+    id: "ch1-10", chapter: 1, category: "相互作用", tagClass: "tag-meaning",
+    q: "食品と医薬品の相互作用について正しいものはどれか？",
+    choices: [
+      "食品は医薬品の吸収・代謝に影響を与えることはない",
+      "アルコールは肝臓での薬の代謝に影響し、作用を増強・減弱させることがある",
+      "グレープフルーツジュースはあらゆる薬と併用しても問題ない",
+      "食事のタイミングは薬の吸収速度に全く影響しない"
+    ],
+    ans: 1,
+    hint: "💡 お酒は肝臓の代謝に干渉する。グレープフルーツも代謝酵素を邪魔する。",
+    exp: "<strong>アルコール</strong>は、肝臓での薬の代謝に影響し、薬の作用を増強したり減弱したりします。<strong>グレープフルーツジュース</strong>は、薬物代謝酵素（CYP3A4）を阻害することで、特定の薬の血中濃度を上げる可能性があります。"
+  },
+  {
+    id: "ch1-11", chapter: 1, category: "小児・高齢者への配慮", tagClass: "tag-term",
+    q: "医薬品の使用上、「小児」とされる年齢の目安として正しいものはどれか？",
+    choices: ["おおよそ5歳未満", "おおよそ15歳未満", "おおよそ18歳未満", "おおよそ12歳未満"],
+    ans: 1,
+    hint: "💡 新生児＝4週以内、乳児＝1歳未満、幼児＝7歳未満、小児＝15歳未満。",
+    exp: "医薬品における<strong>小児</strong>はおおよそ<strong>15歳未満</strong>が目安とされています。また、<strong>乳児</strong>は1歳未満、<strong>幼児</strong>は7歳未満、<strong>新生児</strong>は生後4週以内が目安です。"
+  },
+  {
+    id: "ch1-12", chapter: 1, category: "小児・高齢者への配慮", tagClass: "tag-meaning",
+    q: "小児への医薬品使用について正しいものはどれか？",
+    choices: [
+      "体重に応じて成人量を按分すれば安全に使用できる",
+      "身体の機能が未熟なため、成人と比べて薬の影響を受けやすい",
+      "肝臓の薬物代謝機能は成人より高く、薬が早く代謝される",
+      "血液脳関門が発達しているため、薬が脳へ移行しにくい"
+    ],
+    ans: 1,
+    hint: "💡 小児は肝臓・腎臓が未熟。血液脳関門も未発達＝薬が脳へ入りやすい。",
+    exp: "小児は<strong>肝臓や腎臓の機能が未発達</strong>で、大人と比べて薬の影響を受けやすい状態にあります。また、血液脳関門が未発達なため、医薬品が脳に移行しやすいことも注意が必要です。"
+  },
+  {
+    id: "ch1-13", chapter: 1, category: "小児・高齢者への配慮", tagClass: "tag-term",
+    q: "高齢者への医薬品使用について正しいものはどれか？",
+    choices: [
+      "加齢により肝臓の代謝機能が亢進し、薬の効果が早く消失する",
+      "生理機能の低下により薬が蓄積しやすく、副作用が現れやすい",
+      "複数の薬を使用していても、相互作用のリスクは若年者と変わらない",
+      "腎機能は加齢の影響を受けにくく、排泄速度は維持される"
+    ],
+    ans: 1,
+    hint: "💡 高齢者は肝臓・腎臓が衰えているため薬が「貯まりやすい」。少量でも効きすぎる。",
+    exp: "高齢者は、加齢に伴って<strong>肝臓・腎臓の機能が低下</strong>し、薬の代謝・排泄が遅くなります。そのため薬が体内に蓄積しやすく、副作用が現れやすい状態にあります。また、複数の疾患を持ち、多種類の薬を使用していることも多く（ポリファーマシー）、相互作用にも注意が必要です。"
+  },
+  {
+    id: "ch1-14", chapter: 1, category: "小児・高齢者への配慮", tagClass: "tag-meaning",
+    q: "妊婦・授乳婦への医薬品使用について正しいものはどれか？",
+    choices: [
+      "胎盤には関門機能があり、医薬品成分は胎児には移行しない",
+      "医薬品成分は血液-胎盤関門を通過して胎児に移行することがある",
+      "授乳婦が医薬品を服用しても、母乳への成分移行は起こらない",
+      "妊娠中でも一般用医薬品であれば全て安全に使用できる"
+    ],
+    ans: 1,
+    hint: "💡 胎盤も母乳も「通過する」。サリドマイドの悲劇はこれが原因だった。",
+    exp: "医薬品の成分は<strong>血液-胎盤関門を通過</strong>して胎児に移行することがあり、胎児に悪影響を与えるおそれがあります（サリドマイドの例）。また、授乳婦が服用した薬の成分が<strong>母乳中に移行</strong>することもあり、授乳中の赤ちゃんに影響する可能性があります。"
+  },
+  {
+    id: "ch1-15", chapter: 1, category: "プラセボ効果", tagClass: "tag-term",
+    q: "「プラセボ効果（偽薬効果）」の説明として正しいものはどれか？",
+    choices: [
+      "薬の有効成分が受容体に結合することで生じる薬理学的な効果",
+      "薬理作用によらず、使用したこと自体への期待や暗示等が関与して生じる効果",
+      "アレルギー反応の一種で、免疫系の活性化によって生じる効果",
+      "有効成分の過剰摂取により、通常より強く現れる治療効果"
+    ],
+    ans: 1,
+    hint: "💡 「気のせい」でも本当に体が変わることがある。薬理作用とは別の現象。",
+    exp: "<strong>プラセボ効果（偽薬効果）</strong>は、薬理作用によらず、医薬品を使用したこと自体による楽観的な期待（暗示効果）、条件付けによる生体反応、時間経過による自然緩解などが関与して生じます。望ましい効果も不都合な副作用も生じる可能性があります。"
+  },
+  {
+    id: "ch1-16", chapter: 1, category: "プラセボ効果", tagClass: "tag-meaning",
+    q: "プラセボ効果の性質として正しいものはどれか？",
+    choices: [
+      "主観的な感覚にのみ現れ、客観的な測定値には影響しない",
+      "客観的に測定可能な変化として現れることもあるが、不確実である",
+      "科学的に証明されており、常に一定の効果が期待できる",
+      "望ましい効果のみが現れ、副作用が生じることはない"
+    ],
+    ans: 1,
+    hint: "💡 「不確実」がポイント。客観的に変化が出ることもあるが、それを目的に使ってはいけない。",
+    exp: "プラセボ効果は、主観的な変化だけでなく、<strong>客観的に測定可能な変化として現れることもある</strong>とされています。ただし不確実であり、それを目的として医薬品が使用されるべきではありません。"
+  },
+  {
+    id: "ch1-17", chapter: 1, category: "医薬品の品質", tagClass: "tag-term",
+    q: "医薬品の品質劣化を引き起こす主な要因として正しいものはどれか？",
+    choices: [
+      "低温・低湿・暗所での保管",
+      "高温・多湿・光（紫外線）への曝露",
+      "消費者庁の定める基準に従った適切な陳列",
+      "未開封のまま冷暗所で保管すること"
+    ],
+    ans: 1,
+    hint: "💡 「高温・多湿・光」の三悪。冷暗所に保管するのはこれを避けるため。",
+    exp: "医薬品の有効成分や添加物は、<strong>高温・多湿・光（紫外線）</strong>によって品質が劣化（変質・変敗）しやすいものが多くあります。適切な保管・陳列がなされなければ、医薬品の効き目が低下したり、人体に好ましくない作用をもたらす物質を生じることがあります。"
+  },
+  {
+    id: "ch1-18", chapter: 1, category: "医薬品の品質", tagClass: "tag-meaning",
+    q: "医薬品に表示されている「使用期限」について正しいものはどれか？",
+    choices: [
+      "開封・未開封にかかわらず、その期日まで品質が保証される",
+      "未開封で適切に保管した場合に品質が保持される期限であり、開封後は保証されない場合がある",
+      "製造日から起算して一律2年間と法律で定められている",
+      "保管状態にかかわらず、品質が保持されることを国が保証する期限"
+    ],
+    ans: 1,
+    hint: "💡 使用期限は「未開封・適切保管」の前提付き。開けた液剤は要注意。",
+    exp: "「使用期限」は<strong>未開封状態で保管された場合に品質が保持される期限</strong>です。液剤などでは、いったん開封されると記載されている期日まで品質が保証されない場合があります。"
+  },
+  {
+    id: "ch1-19", chapter: 1, category: "セルフメディケーション", tagClass: "tag-term",
+    q: "「セルフメディケーション」の説明として正しいものはどれか？",
+    choices: [
+      "医師の指示のもとで自宅にて医療行為を行うこと",
+      "自分自身の健康に責任を持ち、軽度な身体の不調は自ら対処すること",
+      "医薬品を自己判断で処方・調剤して使用すること",
+      "医療機関の受診を避け、民間療法のみで疾病を治療すること"
+    ],
+    ans: 1,
+    hint: "💡 セルフ＝自分で。「軽度の不調を自ら対処」。ただし悪化したら受診が基本。",
+    exp: "<strong>セルフメディケーション</strong>とは、自分自身の健康に責任を持ち、軽度な身体の不調は自ら対処することです。一般用医薬品の利用が中心となりますが、症状が改善しない場合は医療機関を受診する（受診勧奨）ことも含まれます。"
+  },
+  {
+    id: "ch1-20", chapter: 1, category: "セルフメディケーション", tagClass: "tag-meaning",
+    q: "販売時に登録販売者が確認すべき事項として含まれないものはどれか？",
+    choices: [
+      "使用者が医療機関で現在治療を受けていないか",
+      "購入者の年収や家族構成",
+      "使用者が小児・高齢者・妊婦等に該当するか",
+      "過去にアレルギーや医薬品による副作用の経験があるか"
+    ],
+    ans: 1,
+    hint: "💡 プライバシーに踏み込みすぎる「年収・家族構成」は確認事項に含まれない。",
+    exp: "年収や家族構成は販売時の確認事項に含まれません。登録販売者が確認すべき事項には、①購入の動機、②使用者が本人か家族か、③<strong>小児・高齢者・妊婦等</strong>への使用か、④<strong>医療機関での治療の有無</strong>、⑤<strong>アレルギー・副作用歴</strong>、⑥他の医薬品・食品との相互作用などがあります。"
+  },
+  {
+    id: "ch1-21", chapter: 1, category: "薬害の歴史", tagClass: "tag-term",
+    q: "「サリドマイド訴訟」の内容として正しいものはどれか？",
+    choices: [
+      "整腸剤として使用されたキノホルムにより、脊髄・視神経に障害が生じた",
+      "催眠鎮静剤として使用され、妊婦が服用したことで出生児に四肢欠損等の先天異常が生じた",
+      "血液凝固因子製剤にHIVが混入し、血友病患者がHIVに感染した",
+      "脳外科手術用のヒト乾燥硬膜を介してプリオンに感染しCJDを発症した"
+    ],
+    ans: 1,
+    hint: "💡 サリドマイド＝妊婦＋四肢欠損。R体とS体の話もセットで覚えよう。",
+    exp: "<strong>サリドマイド</strong>は催眠鎮静剤として販売され、妊婦が服用したことで<strong>出生児に四肢欠損・耳の障害等の先天異常（サリドマイド胎芽症）</strong>が発生しました。1974年に和解が成立しています。"
+  },
+  {
+    id: "ch1-22", chapter: 1, category: "薬害の歴史", tagClass: "tag-term",
+    q: "「スモン（亜急性脊髄視神経症）」の原因となった医薬品はどれか？",
+    choices: [
+      "サリドマイド（催眠鎮静剤）",
+      "キノホルム製剤（整腸剤）",
+      "フィブリノゲン製剤（血液凝固剤）",
+      "ヒト乾燥硬膜（外科用材料）"
+    ],
+    ans: 1,
+    hint: "💡 スモン＝整腸剤のキノホルム。お腹の薬が神経を傷めた逆説。",
+    exp: "<strong>スモン（亜急性脊髄視神経症）</strong>は、<strong>キノホルム製剤（整腸剤）</strong>が原因でした。初期は腹痛・下痢から始まり、次第に下半身の痺れや歩行困難、失明に至ることもありました。1979年に全面和解が成立しています。"
+  },
+  {
+    id: "ch1-23", chapter: 1, category: "薬害の歴史", tagClass: "tag-meaning",
+    q: "「HIV訴訟」の内容として正しいものはどれか？",
+    choices: [
+      "整腸剤の長期服用により脊髄・視神経に障害が生じた訴訟",
+      "血友病患者がHIV混入の血液凝固因子製剤投与を受けHIVに感染した訴訟",
+      "妊婦が催眠鎮静剤を服用し出生児に先天異常が生じた訴訟",
+      "脳外科手術に使用したヒト乾燥硬膜からプリオンに感染した訴訟"
+    ],
+    ans: 1,
+    hint: "💡 HIV訴訟＝血友病患者＋血液凝固因子製剤＋HIV感染。1996年和解。",
+    exp: "<strong>HIV訴訟</strong>は、<strong>血友病患者</strong>がHIVが混入した<strong>血液凝固因子製剤</strong>の投与を受けてHIVに感染したことに対する訴訟です。1989年に提訴され、1996年に和解が成立しました。"
+  },
+  {
+    id: "ch1-24", chapter: 1, category: "薬害の歴史", tagClass: "tag-term",
+    q: "「CJD（クロイツフェルト・ヤコブ病）訴訟」の原因として正しいものはどれか？",
+    choices: [
+      "整腸剤キノホルムの長期使用による神経障害",
+      "脳外科手術に使用したヒト乾燥硬膜を介したプリオン感染",
+      "HIVが混入した血液凝固因子製剤による感染",
+      "催眠鎮静剤サリドマイドによる胎児への催奇形性"
+    ],
+    ans: 1,
+    hint: "💡 CJD＝ヒト乾燥硬膜＋プリオン。プリオンは細菌でもウイルスでもないタンパク質。",
+    exp: "<strong>CJD（クロイツフェルト・ヤコブ病）訴訟</strong>は、脳外科手術に用いられた<strong>ヒト乾燥硬膜</strong>を介して<strong>プリオン</strong>に感染したことによる訴訟です。プリオンは細菌でもウイルスでもないタンパク質の一種です。2002年に和解が成立しました。"
+  },
+  {
+    id: "ch1-25", chapter: 1, category: "薬害の歴史", tagClass: "tag-meaning",
+    q: "「C型肝炎訴訟」の内容として正しいものはどれか？",
+    choices: [
+      "血友病治療に使用した血液凝固因子製剤によりHIVに感染した訴訟",
+      "出産・手術時に使用した特定のフィブリノゲン製剤等によりC型肝炎ウイルスに感染した訴訟",
+      "整腸剤キノホルムの使用により脊髄・視神経に障害が生じた訴訟",
+      "脳外科手術に使用したヒト乾燥硬膜からプリオンに感染した訴訟"
+    ],
+    ans: 1,
+    hint: "💡 C型肝炎＝出産・手術時のフィブリノゲン製剤。2008年特別措置法成立。",
+    exp: "<strong>C型肝炎訴訟</strong>は、出産や手術の際に<strong>特定のフィブリノゲン製剤や血液凝固第Ⅸ因子製剤</strong>の投与を受けてC型肝炎ウイルスに感染したことに対する訴訟です。2008年に議員立法による特別措置法が成立しました。"
+  },
+  {
+    id: "ch1-26", chapter: 1, category: "薬害の歴史", tagClass: "tag-term",
+    q: "サリドマイドの鏡像異性体（R体・S体）に関する記述として正しいものはどれか？",
+    choices: [
+      "R体とS体の両方が、血管新生を妨げる催奇形性を持つ",
+      "催奇形性はS体のみが持ち、R体を分離製剤化しても体内で転換するため催奇形性は避けられない",
+      "S体のみを分離して製剤化すれば、催奇形性を完全に排除できる",
+      "鎮静作用・催奇形性ともにS体のみが持ち、R体には薬理作用がない"
+    ],
+    ans: 1,
+    hint: "💡 催奇形性＝S体のみ。でも体内でR体↔S体が転換するから分離しても意味がない。",
+    exp: "サリドマイドの催奇形性（血管新生を妨げる作用）は<strong>S体のみ</strong>が有しています。しかし、体内でR体とS体が相互に転換するため、<strong>R体を分離して製剤化しても催奇形性は避けられません</strong>。なお鎮静作用はR体のみが有します。"
+  },
+  {
+    id: "ch1-27", chapter: 1, category: "薬害の歴史", tagClass: "tag-meaning",
+    q: "サリドマイド・スモン訴訟を契機として1980年に創設された制度はどれか？",
+    choices: [
+      "医薬品の製造承認制度（GMP基準）",
+      "医薬品副作用被害救済制度",
+      "処方箋医薬品の販売規制制度",
+      "薬局開設許可制度"
+    ],
+    ans: 1,
+    hint: "💡 薬害の反省から生まれた救済制度。1980年創設。副作用で被害を受けた人を守る。",
+    exp: "サリドマイド訴訟・スモン訴訟を契機として、<strong>1980年に医薬品副作用被害救済制度</strong>が創設されました。医薬品の副作用による健康被害の迅速な救済を目的としています。"
+  },
+  {
+    id: "ch1-28", chapter: 1, category: "小児・高齢者への配慮", tagClass: "tag-term",
+    q: "医薬品における年齢区分の組み合わせとして正しいものはどれか？",
+    choices: [
+      "新生児：生後4週以内、乳児：1歳未満、幼児：7歳未満",
+      "新生児：生後2週以内、乳児：2歳未満、幼児：5歳未満",
+      "新生児：生後1ヶ月以内、乳児：3歳未満、幼児：10歳未満",
+      "新生児：生後1週以内、乳児：6ヶ月未満、幼児：3歳未満"
+    ],
+    ans: 0,
+    hint: "💡 ４・１・７・15で覚える。新生児4週、乳児1歳、幼児7歳、小児15歳。",
+    exp: "医薬品における年齢区分の目安は、<strong>新生児：生後4週以内、乳児：1歳未満、幼児：7歳未満、小児：15歳未満</strong>です。これらは試験に頻出なので必ず覚えましょう。"
+  },
+  {
+    id: "ch1-29", chapter: 1, category: "医薬品の本質", tagClass: "tag-meaning",
+    q: "医薬品が「両刃の剣」と表現される理由として正しいものはどれか？",
+    choices: [
+      "2種類の有効成分を配合しているため、作用が二方向に及ぶから",
+      "治療効果（薬効）をもたらす一方で、有害な作用（副作用）も避けがたいから",
+      "同一成分が2つの異なる疾患に対して有効だから",
+      "製造過程で危険な化学反応を利用するため、取り扱いに注意が必要だから"
+    ],
+    ans: 1,
+    hint: "💡 両刃の剣＝切れ味がある分、自分も切れる。薬効と副作用は表裏一体。",
+    exp: "医薬品は<strong>治療上の効能・効果（薬効）</strong>をもたらす一方で、何らかの<strong>有害な作用（副作用）</strong>が生じることも避けがたいため、「両刃の剣」と表現されます。"
+  },
+  {
+    id: "ch1-30", chapter: 1, category: "相互作用", tagClass: "tag-term",
+    q: "医薬品の使用場面における「コンプライアンス」の意味として正しいものはどれか？",
+    choices: [
+      "医薬品の価格が適正な水準に保たれていること",
+      "患者が医師・薬剤師等の指示通りに医薬品を服用・使用すること",
+      "医薬品の成分が薬事法の基準に適合していること",
+      "医薬品を短期間で使い切ること"
+    ],
+    ans: 1,
+    hint: "💡 コンプライアンス＝遵守。指示通りに飲むこと。飲み忘れや自己中断はNG。",
+    exp: "<strong>コンプライアンス</strong>は、患者が医師・薬剤師等の指示通りに医薬品を使用することです。飲み忘れや自己判断での中断は薬の効果を低下させ、場合によっては治療に悪影響を与えます。"
+  },
+// ── 消化器系 ──
+  {
+    id: "ch2-1", chapter: 2, category: "消化器系", tagClass: "tag-organ",
+    q: "消化管の正しい順番はどれか？",
+    choices: [
+      "口腔 → 食道 → 胃 → 小腸 → 大腸 → 肛門",
+      "口腔 → 胃 → 食道 → 小腸 → 大腸 → 肛門",
+      "口腔 → 食道 → 小腸 → 胃 → 大腸 → 肛門",
+      "口腔 → 食道 → 胃 → 大腸 → 小腸 → 肛門"
+    ],
+    ans: 0,
+    hint: "💡 全長約9m。口から入って肛門まで一本の管です。",
+    exp: "消化管は<strong>口腔 → 咽頭 → 食道 → 胃 → 小腸 → 大腸 → 肛門</strong>の順に続く管です。平均的な成人で全長約９ｍあります。"
+  },
+  {
+    id: "ch2-2", chapter: 2, category: "消化器系", tagClass: "tag-organ",
+    q: "小腸について正しいものはどれか？",
+    choices: [
+      "全長は約2〜3mで、消化よりも水分吸収が主な役割である",
+      "全長は約6〜7mで、十二指腸・空腸・回腸の3部分に分かれる",
+      "内壁に絨毛がなく、主に電解質の吸収を行う",
+      "膵液と胆汁はここには流入せず、腸液のみで消化が行われる"
+    ],
+    ans: 1,
+    hint: "💡 小腸は消化・吸収のメインステージ。絨毛で表面積を大きくしています。",
+    exp: "小腸は全長<strong>６〜７ｍ</strong>で、<strong>十二指腸・空腸・回腸</strong>の３部分からなります。内壁には絨毛（柔突起）が密生して吸収効率を高めており、栄養分の吸収がここで主に行われます。十二指腸には膵液と胆汁が流入します。"
+  },
+  {
+    id: "ch2-3", chapter: 2, category: "消化器系", tagClass: "tag-organ",
+    q: "膵臓の働きとして正しいものはどれか？",
+    choices: [
+      "胆汁を産生・貯蔵し、脂質の消化を助ける",
+      "炭水化物・タンパク質・脂質のすべてを消化する酵素を供給し、血糖値調節ホルモンも産生する",
+      "消化酵素は産生するが、ホルモンの産生は行わない",
+      "主に水分とナトリウムの吸収を担う消化器官である"
+    ],
+    ans: 1,
+    hint: "💡 膵臓は「消化腺」+「内分泌腺」の二刀流です。",
+    exp: "膵臓は<strong>炭水化物を分解するアミラーゼ、タンパク質を分解するトリプシノーゲン、脂質を分解するリパーゼ</strong>など、三大栄養素すべての消化酵素を含む膵液を産生します。また、<strong>インスリンとグルカゴン</strong>という血糖値を調節するホルモンも産生する内分泌腺でもあります。"
+  },
+  {
+    id: "ch2-4", chapter: 2, category: "消化器系", tagClass: "tag-organ",
+    q: "肝臓の働きとして誤っているものはどれか？",
+    choices: [
+      "小腸で吸収されたブドウ糖をグリコーゲンとして蓄える",
+      "アルコールを代謝してアセトアルデヒドを経て酢酸に変換する",
+      "胆汁を産生し、脂質の消化を助ける",
+      "膵液を産生して十二指腸に分泌する"
+    ],
+    ans: 3,
+    hint: "💡 膵液を作るのは膵臓。肝臓が作るのは胆汁です。",
+    exp: "膵液を産生するのは<strong>膵臓</strong>であり、肝臓ではありません。肝臓の主な働きは、①栄養分の代謝・貯蔵（グリコーゲン合成等）、②有害物質の無毒化・代謝（アルコール→アセトアルデヒド→酢酸）、③胆汁の産生、④コレステロールや血液凝固因子などの生体物質の産生です。"
+  },
+  {
+    id: "ch2-5", chapter: 2, category: "消化器系", tagClass: "tag-organ",
+    q: "大腸について正しいものはどれか？",
+    choices: [
+      "内壁に絨毛が多く密生し、栄養素の吸収が盛んに行われる",
+      "腸内細菌はほとんど存在せず、無菌に近い環境が保たれている",
+      "主に水分・電解質を吸収し、腸内細菌が食物繊維を発酵分解する",
+      "消化酵素が豊富に分泌され、タンパク質の分解が完了する"
+    ],
+    ans: 2,
+    hint: "💡 大腸は「仕上げの場所」。消化より水分・電解質の回収が主な仕事です。",
+    exp: "大腸では消化はほとんど行われません。主な役割は<strong>水分・ナトリウム・カリウム等の電解質の吸収</strong>と固形状の糞便形成です。また、大腸には<strong>腸内細菌</strong>が多く存在し、食物繊維（難消化性多糖類）を発酵分解します。なお、大腸の内壁粘膜には絨毛がありません（小腸との違い）。"
+  },
+
+  // ── 呼吸器系 ──
+  {
+    id: "ch2-6", chapter: 2, category: "呼吸器系", tagClass: "tag-organ",
+    q: "「上気道」に含まれる部位として正しいものはどれか？",
+    choices: [
+      "気管・気管支・肺",
+      "咽頭・喉頭まで",
+      "肺胞・気管支",
+      "胸膜・横隔膜"
+    ],
+    ans: 1,
+    hint: "💡 気道は上と下に分かれます。喉頭までが上気道、気管から先が下気道。",
+    exp: "気道のうち、<strong>咽頭・喉頭までの部分を上気道</strong>、気管から気管支・肺までの部分を下気道といいます。呼吸器は常時外気と接触するため、様々な防御機構が備わっています。"
+  },
+  {
+    id: "ch2-7", chapter: 2, category: "呼吸器系", tagClass: "tag-organ",
+    q: "肺のガス交換について正しいものはどれか？",
+    choices: [
+      "肺は肺自身の筋組織で動き、自力で膨らんだり縮んだりする",
+      "肺胞と毛細血管の間で、血液中の酸素が二酸化炭素と交換される",
+      "肺胞の壁を介して、血液中から二酸化炭素が拡散し、代わりに酸素が血液中の赤血球に取り込まれる",
+      "ガス交換は気管支で行われ、肺胞はガスの貯蔵庫として機能する"
+    ],
+    ans: 2,
+    hint: "💡 肺胞はブドウの房のような袋。薄い壁を通して酸素と二酸化炭素が入れ替わります。",
+    exp: "肺胞の壁を介して、<strong>心臓から送られてくる血液から二酸化炭素が肺胞気中に拡散し、代わりに酸素が血液中の赤血球に取り込まれる</strong>ガス交換が行われます。肺自体には筋組織がなく、<strong>横隔膜や肋間筋</strong>によって拡張・収縮して呼吸運動が行われます。"
+  },
+
+  // ── 循環器系 ──
+  {
+    id: "ch2-8", chapter: 2, category: "循環器系", tagClass: "tag-organ",
+    q: "血液の成分として正しいものはどれか？",
+    choices: [
+      "血液は血漿のみからなり、血球成分は含まない",
+      "血液は血漿と血球からなり、酸素・栄養分の運搬、ホルモンの輸送等を担う",
+      "血漿はほぼ純水で、タンパク質はほとんど含まれていない",
+      "赤血球は免疫反応の主体であり、外来異物を認識・攻撃する"
+    ],
+    ans: 1,
+    hint: "💡 血液 = 血漿 + 血球（赤血球・白血球・血小板）",
+    exp: "血液は<strong>血漿と血球</strong>からなります。血漿は90％以上が水分で、アルブミン・グロブリン等のタンパク質を含みます。血液の主な役割は、酸素・栄養分の運搬、二酸化炭素・老廃物の回収、<strong>ホルモンの輸送</strong>、体温の均等化などです。免疫反応（外来異物の認識・攻撃）は主に<strong>白血球</strong>（リンパ球等）が担います。"
+  },
+  {
+    id: "ch2-9", chapter: 2, category: "循環器系", tagClass: "tag-organ",
+    q: "動脈と静脈の違いとして正しいものはどれか？",
+    choices: [
+      "動脈は心臓へ戻る血液を送り、静脈は心臓から拍出された血液を送る",
+      "動脈は心臓から拍出された血液を送り、静脈は心臓へ戻る血液を送る",
+      "動脈は皮膚表面近くを通り、静脈は体の深部を通る",
+      "動脈の血管壁は静脈より薄く、静脈弁を持つ"
+    ],
+    ans: 1,
+    hint: "💡 動脈＝心臓から出る、静脈＝心臓へ戻る。静脈には逆流防止の弁がある。",
+    exp: "<strong>動脈</strong>は心臓から拍出された血液を送る血管で弾力性があり、<strong>静脈</strong>は心臓へ戻る血液を送る血管です。動脈の多くは体の深部を通り、静脈は皮膚表面近くを通る部分が多いです。四肢の静脈には<strong>静脈弁</strong>があり、血液の逆流を防いでいます。"
+  },
+  {
+    id: "ch2-10", chapter: 2, category: "循環器系", tagClass: "tag-organ",
+    q: "「腸肝循環」の説明として正しいものはどれか？",
+    choices: [
+      "腸で吸収した栄養素が心臓を経由して肝臓に運ばれる循環",
+      "腸内に放出された胆汁酸塩の大部分が小腸で再吸収されて肝臓に戻される循環",
+      "肝臓で産生されたグルコースが腸管に放出される循環",
+      "大腸で吸収された水分が肝臓でろ過される循環"
+    ],
+    ans: 1,
+    hint: "💡 胆汁酸塩は使い回しされています。腸→再吸収→肝臓→また腸へ。",
+    exp: "<strong>腸肝循環</strong>とは、腸内に放出された胆汁酸塩の大部分が小腸で再吸収されて肝臓に戻されるサイクルのことです。胆汁酸塩は脂質の消化を助ける重要な成分で、効率よく再利用されています。"
+  },
+
+  // ── 泌尿器系 ──
+  {
+    id: "ch2-11", chapter: 2, category: "泌尿器系", tagClass: "tag-organ",
+    q: "腎臓の主な働きとして誤っているものはどれか？",
+    choices: [
+      "血液中の老廃物をろ過して尿を生成する",
+      "血糖値を調節するインスリンとグルカゴンを産生する",
+      "水分・電解質の排出量を調整して体内環境を維持する",
+      "造血ホルモン（エリスロポエチン）を産生する"
+    ],
+    ans: 1,
+    hint: "💡 インスリンとグルカゴンは膵臓が産生します。",
+    exp: "インスリンとグルカゴンを産生するのは<strong>膵臓</strong>であり、腎臓ではありません。腎臓の主な働きは、①血液中の老廃物をろ過して尿を生成する、②水分・電解質の排出量を調整する、③造血ホルモン（エリスロポエチン）の産生などです。"
+  },
+
+  // ── 感覚器官 ──
+  {
+    id: "ch2-12", chapter: 2, category: "感覚器官", tagClass: "tag-organ",
+    q: "目（眼）の構造として正しいものはどれか？",
+    choices: [
+      "水晶体は虹彩の内側にあり、光の量を調節する絞りの役割を持つ",
+      "虹彩は瞳孔の大きさを調節し、光の量を調節する絞りの役割を持つ",
+      "角膜は眼球内部を満たす透明なゲル状の液体である",
+      "強膜は角膜の内側にあり、眼球内に入る光を屈折させる"
+    ],
+    ans: 1,
+    hint: "💡 カメラで例えると：虹彩＝絞り、水晶体＝レンズ",
+    exp: "<strong>虹彩</strong>は瞳孔の大きさを変えることで眼球内に入る光の量を調節する絞りの役割を持ちます。<strong>水晶体</strong>は眼球内にある弾力性のある凸レンズで、近くを見るときは丸く、遠くを見るときは薄く変形して焦点を合わせます。"
+  },
+  {
+    id: "ch2-13", chapter: 2, category: "感覚器官", tagClass: "tag-organ",
+    q: "皮膚（外皮系）について正しいものはどれか？",
+    choices: [
+      "皮膚は表皮のみからなり、真皮や皮下組織は含まれない",
+      "皮膚は体の最外層を覆い、細菌等の侵入防止・体温調節・感覚の受容等の機能を持つ",
+      "メラニン色素は真皮の線維芽細胞が産生し、紫外線を吸収する",
+      "汗腺は脂質を分泌する腺であり、体温調節には関与しない"
+    ],
+    ans: 1,
+    hint: "💡 皮膚は体の防衛の最前線。体温調節・感覚受容・防御の三役。",
+    exp: "皮膚は<strong>表皮・真皮・皮下組織</strong>からなり、体の最外層を覆って①外界からの細菌等の侵入防止、②体温調節（汗腺からの発汗）、③感覚の受容（痛覚・温度感覚等）などの重要な機能を持ちます。メラニン色素は表皮の<strong>メラノサイト</strong>（色素細胞）が産生します。"
+  },
+
+  // ── 神経系 ──
+  {
+    id: "ch2-14", chapter: 2, category: "神経系", tagClass: "tag-organ",
+    q: "「血液脳関門」について正しいものはどれか？",
+    choices: [
+      "脳内の毛細血管が中枢神経の間質液環境を保護する機能で、小児では未発達なため薬が脳へ移行しやすい",
+      "すべての物質が等しく脳へ移行できるように制御する機能である",
+      "成人よりも高齢者の方が血液脳関門が発達しており、薬が脳へ移行しにくい",
+      "血液脳関門は腎臓に存在し、薬物の排泄を制御している"
+    ],
+    ans: 0,
+    hint: "💡 脳は特別な守りがある。でも小児はその守りがまだ弱い。",
+    exp: "<strong>血液脳関門</strong>は、脳の毛細血管が中枢神経の間質液環境を血液内の組成変動から保護する機能です。タンパク質等の大分子やイオン化した物質は脳の組織へ移行しにくくなっています。<strong>小児では血液脳関門が未発達</strong>なため、循環血液中の医薬品成分が脳の組織に達しやすい点に注意が必要です。"
+  },
+  {
+    id: "ch2-15", chapter: 2, category: "神経系", tagClass: "tag-organ",
+    q: "交感神経系と副交感神経系の働きの組み合わせとして正しいものはどれか？",
+    choices: [
+      "交感神経：心拍数増加・瞳孔散大　副交感神経：心拍数減少・瞳孔収縮",
+      "交感神経：心拍数減少・瞳孔収縮　副交感神経：心拍数増加・瞳孔散大",
+      "交感神経：唾液分泌亢進・胃液分泌亢進　副交感神経：唾液分泌減少・胃液分泌減少",
+      "交感神経・副交感神経ともに心拍数を増加させる"
+    ],
+    ans: 0,
+    hint: "💡 交感神経＝戦闘モード（緊張・興奮）、副交感神経＝休息モード（食事・休憩）",
+    exp: "交感神経系は緊張・興奮状態に対応し、<strong>心拍数増加・瞳孔散大・気管支拡張・血圧上昇</strong>などをもたらします。副交感神経系は安息状態に対応し、<strong>心拍数減少・瞳孔収縮・唾液分泌亢進・胃液分泌亢進・腸運動亢進</strong>などをもたらします。"
+  },
+  {
+    id: "ch2-16", chapter: 2, category: "神経系", tagClass: "tag-organ",
+    q: "交感神経と副交感神経の神経伝達物質の組み合わせとして正しいものはどれか？",
+    choices: [
+      "交感神経節後線維末端：アセチルコリン　副交感神経節後線維末端：ノルアドレナリン",
+      "交感神経節後線維末端：ノルアドレナリン（汗腺のみアセチルコリン）　副交感神経節後線維末端：アセチルコリン",
+      "両方ともアセチルコリンを放出する",
+      "両方ともノルアドレナリンを放出する"
+    ],
+    ans: 1,
+    hint: "💡 交感神経＝ノルアドレナリン（例外：汗腺はアセチルコリン）、副交感神経＝アセチルコリン",
+    exp: "交感神経の節後線維末端からは<strong>ノルアドレナリン</strong>が放出されます（例外：汗腺を支配する交感神経末端ではアセチルコリン）。副交感神経の節後線維末端からは<strong>アセチルコリン</strong>が放出されます。アドレナリン様作用を持つ成分をアドレナリン作動成分、アセチルコリン様作用を持つ成分をコリン作動成分といいます。"
+  },
+
+  // ── 薬の生体内運命 ──
+  {
+    id: "ch2-17", chapter: 2, category: "薬の吸収・代謝", tagClass: "tag-drug",
+    q: "「肝初回通過効果（first-pass effect）」の説明として正しいものはどれか？",
+    choices: [
+      "内服薬の有効成分が消化管で吸収される前に肝臓で分解される現象",
+      "消化管で吸収された有効成分が門脈を経由して肝臓を通過し、代謝を受けて全身循環に移行する量が減る現象",
+      "坐剤や舌下錠で吸収された成分が最初に肝臓で分解される現象",
+      "有効成分が腎臓でろ過されて尿中に排泄される現象"
+    ],
+    ans: 1,
+    hint: "💡 口→消化管→門脈→肝臓→全身。この肝臓通過で一部が消費されます。",
+    exp: "<strong>肝初回通過効果</strong>とは、経口投与された有効成分が消化管で吸収された後、<strong>門脈を経由して肝臓を通過する際に代謝を受け</strong>、全身循環に移行する量が吸収量より少なくなる現象です。肝機能が低下した人では代謝が不十分となり、薬効が過剰に現れることがあります。なお、坐剤・舌下錠などは肝臓を経由せずに吸収されます。"
+  },
+  {
+    id: "ch2-18", chapter: 2, category: "薬の吸収・代謝", tagClass: "tag-drug",
+    q: "有効成分の排泄について正しいものはどれか？",
+    choices: [
+      "有効成分は主に胆汁中のみに排泄され、尿中には排泄されない",
+      "有効成分は腎臓から尿中へ、肝臓から胆汁中へ、肺から呼気中へ排出される",
+      "腎機能が低下すると薬の排泄が速くなり、血中濃度が下がりやすくなる",
+      "血漿タンパク質と結合した有効成分は腎臓でろ過されやすいため、排泄が速くなる"
+    ],
+    ans: 1,
+    hint: "💡 排泄ルートは主に腎臓（尿）。腎機能が落ちると薬が体に残りやすくなる。",
+    exp: "有効成分は主に<strong>腎臓から尿中</strong>へ排泄されます。そのほか、肝臓から胆汁中へ、肺から呼気中へも排出されます。<strong>腎機能が低下</strong>すると有効成分の尿中への排泄が遅れ、血中濃度が下がりにくくなり、薬効が過剰に現れたり副作用が生じやすくなります。血漿タンパク質と結合した複合体は腎臓でろ過されにくいため、作用が持続します。"
+  },
+  {
+    id: "ch2-19", chapter: 2, category: "薬の吸収・代謝", tagClass: "tag-drug",
+    q: "坐剤・舌下錠の吸収の特徴として正しいものはどれか？",
+    choices: [
+      "消化管で吸収されてから門脈→肝臓を経由するため、内服より吸収が遅い",
+      "直腸・口腔粘膜から吸収された成分は肝臓を経由せずに心臓に至るため、全身作用が速やかに現れる",
+      "坐剤は内服と同様に、胃で有効成分が溶出してから吸収される",
+      "舌下錠は必ず飲み込む必要があり、口腔粘膜からの吸収は起こらない"
+    ],
+    ans: 1,
+    hint: "💡 直腸・口腔粘膜→静脈→心臓。肝臓をバイパスするのがポイント！",
+    exp: "坐剤（直腸下部の粘膜）・舌下錠（口腔粘膜）などを通って吸収された成分が通る静脈は<strong>肝臓を経由せずに心臓に至る</strong>ため、初めに肝臓で代謝を受けることなく全身に分布します。そのため、内服の場合よりも<strong>全身作用が速やかに現れる</strong>という特徴があります。"
+  },
+  {
+    id: "ch2-20", chapter: 2, category: "薬の吸収・代謝", tagClass: "tag-drug",
+    q: "血中濃度について正しいものはどれか？",
+    choices: [
+      "血中濃度が高ければ高いほど、より強い薬効が得られる",
+      "最小有効濃度を超えると薬効が現れ、毒性が現れる濃度（危険域）より低い範囲（有効域）に維持されるよう用法が定められている",
+      "血中濃度が最小有効濃度を下回っても、薬効は持続する",
+      "全ての医薬品は血中濃度に関係なく一定の薬効を発揮する"
+    ],
+    ans: 1,
+    hint: "💡 薬には「ちょうどいい濃度の範囲」がある。少なすぎても多すぎてもダメ。",
+    exp: "血中濃度が<strong>最小有効濃度（閾値）</strong>を超えたときに薬効が現れ、<strong>毒性が現れる濃度（危険域・中毒域）</strong>より低い範囲を<strong>有効域（治療域）</strong>といいます。使用量・使用間隔はこの有効域に維持されるよう定められています。血中濃度が最小有効濃度を下回ると薬効は消失します。また、一定以上の濃度では薬効は頭打ちとなり、副作用・毒性が現れやすくなります。"
+  },
+
+  // ── 剤形 ──
+  {
+    id: "ch2-21", chapter: 2, category: "剤形", tagClass: "tag-drug",
+    q: "「腸溶錠」について正しいものはどれか？",
+    choices: [
+      "口の中で噛み砕いて服用することで、より速く有効成分が吸収される",
+      "胃では溶けず腸で溶けるよう表面がコーティングされており、噛み砕いてはいけない",
+      "水なしで服用でき、口腔内で溶けて唾液とともに飲み込む錠剤である",
+      "有効成分がゆっくり溶出するよう設計された徐放性の錠剤のことである"
+    ],
+    ans: 1,
+    hint: "💡 腸溶錠のコーティングは「胃酸から守る」ため。噛むと意味がなくなる！",
+    exp: "<strong>腸溶錠</strong>は、錠剤表面を特殊なコーティングで覆い、胃では溶けずに腸で溶けるよう設計されています。胃酸で分解されやすい成分を守ったり、胃への刺激を避けるために用いられます。<strong>噛み砕いてはいけません</strong>（コーティングが壊れ、胃で溶けてしまうため）。"
+  },
+  {
+    id: "ch2-22", chapter: 2, category: "剤形", tagClass: "tag-drug",
+    q: "「口腔内崩壊錠（OD錠）」の特徴として正しいものはどれか？",
+    choices: [
+      "必ず多量の水と一緒に飲み込む必要があり、水なしでは服用できない",
+      "口の中の唾液で速やかに溶け、水なしで服用できる",
+      "舌下に置いて溶かし、口腔粘膜から吸収される",
+      "口の中で舐めたり噛み砕いたりして使用するチュアブル錠のことである"
+    ],
+    ans: 1,
+    hint: "💡 OD錠は高齢者・嚥下が難しい方に便利。唾液だけで溶ける。",
+    exp: "<strong>口腔内崩壊錠（OD錠）</strong>は、口の中の唾液で速やかに溶ける工夫がなされているため、<strong>水なしで服用できます</strong>。固形物を飲み込むことが困難な高齢者や乳幼児、水分摂取が制限されている場合でも使用できます。舌下錠（舌の下で溶かし口腔粘膜から吸収）とは異なります。"
+  },
+  {
+    id: "ch2-23", chapter: 2, category: "剤形", tagClass: "tag-drug",
+    q: "経口液剤の特徴として正しいものはどれか？",
+    choices: [
+      "固形製剤より飲み込みにくく、消化管での吸収も遅い",
+      "有効成分が既に液中に溶けているため、服用後比較的速やかに吸収される。血中濃度が上昇しやすいため習慣性のある成分には注意が必要",
+      "苦味やにおいが感じにくいため、小児にも使いやすい",
+      "カプセル内に液剤を充填した剤形である"
+    ],
+    ans: 1,
+    hint: "💡 液体はそのままの状態なのですぐ吸収される。血中濃度が上がりやすいので注意。",
+    exp: "<strong>経口液剤</strong>は固形製剤よりも飲み込みやすく、有効成分が既に液中に溶けているため<strong>服用後比較的速やかに消化管から吸収</strong>されます。血中濃度が上昇しやすいため、習慣性・依存性がある成分の不適正使用に注意が必要です。苦味が感じられやすいため、小児用には白糖等を混ぜたシロップ剤とすることが多いです。"
+  },
+  {
+    id: "ch2-24", chapter: 2, category: "剤形", tagClass: "tag-drug",
+    q: "軟膏剤とクリーム剤の使い分けとして正しいものはどれか？",
+    choices: [
+      "軟膏剤は水性基剤で、じゅくじゅくした患部には使えない",
+      "軟膏剤は油性基剤で刺激が弱く乾燥・浸潤どちらの患部にも使える。クリーム剤は患部を洗い流したいときに使うが傷には避ける",
+      "クリーム剤の方が軟膏剤より皮膚への刺激が弱く、傷にも安全に使用できる",
+      "軟膏剤もクリーム剤も全く同じ目的・方法で使用できる"
+    ],
+    ans: 1,
+    hint: "💡 軟膏＝油性＝優しい、クリーム＝水分入り＝洗い流したいとき（傷は避ける）",
+    exp: "<strong>軟膏剤</strong>は油性の基剤で皮膚への刺激が弱く、患部が乾燥していてもじゅくじゅくしていても使用できます。<strong>クリーム剤</strong>は油性基剤に水分を加えたもので、患部を水で洗い流したい場合等に用いられますが、皮膚への刺激が強いため<strong>傷等への使用は避けます</strong>。"
+  },
+
+  // ── 副作用 ──
+  {
+    id: "ch2-25", chapter: 2, category: "副作用", tagClass: "tag-side",
+    q: "ショック（アナフィラキシー）の特徴として正しいものはどれか？",
+    choices: [
+      "発症後はゆっくりと症状が進行するため、数日以内に医療機関を受診すれば十分である",
+      "即時型アレルギー反応の一種で、通常2時間以内に急変する。チアノーゼや呼吸困難を生じ死に至ることもある",
+      "38℃以上の高熱を伴う皮膚粘膜の症状が特徴で、発症後1〜2週間で自然治癒する",
+      "発症するのは以前にアレルギーを起こしたことのある人に限られ、初回投与では起こらない"
+    ],
+    ans: 1,
+    hint: "💡 アナフィラキシーは「2時間以内に急変」が最重要ポイント！",
+    exp: "ショック（アナフィラキシー）は<strong>即時型のアレルギー反応</strong>で、顔の紅潮・蕁麻疹・しびれ感・吐きけ・息苦しさなど複数の症状が現れます。<strong>通常2時間以内に急変</strong>することが特徴で、適切な対応が遅れるとチアノーゼ・呼吸困難を生じ、死に至ることがあります。直ちに救急救命処置が可能な医療機関を受診する必要があります。"
+  },
+  {
+    id: "ch2-26", chapter: 2, category: "副作用", tagClass: "tag-side",
+    q: "皮膚粘膜眼症候群（スティーブンス・ジョンソン症候群）の特徴として正しいものはどれか？",
+    choices: [
+      "38℃以上の高熱を伴い、全身の皮膚・口・眼等の粘膜に激しい症状が現れる重篤な疾患",
+      "皮膚の一部にのみ発疹が現れる軽症の皮膚疾患で、自然治癒が多い",
+      "発症機序が明確で、発症を事前に予測できる",
+      "一般用医薬品では発症しない副作用である"
+    ],
+    ans: 0,
+    hint: "💡 SJS＝高熱＋全身の皮膚・粘膜症状。予測困難で重篤。",
+    exp: "<strong>皮膚粘膜眼症候群（SJS）</strong>は、<strong>38℃以上の高熱</strong>を伴い、発疹・発赤・火傷様の水疱等が全身の皮膚・口・眼等の粘膜に現れる重篤な病態です。発症機序の詳細は不明で、<strong>発症の予測は困難</strong>です。発症は非常にまれですが、一旦発症すると多臓器障害等により致命的となることがあります。両眼の急性結膜炎が前兆になることがあります。"
+  },
+  {
+    id: "ch2-27", chapter: 2, category: "副作用", tagClass: "tag-side",
+    q: "中毒性表皮壊死融解症（TEN）について正しいものはどれか？",
+    choices: [
+      "全身の10%未満に水疱・皮膚剥離が認められる軽症の皮膚疾患",
+      "38℃以上の高熱を伴い全身の10%以上に水疱・皮膚剥離が認められ、皮膚粘膜眼症候群の進展型とみられる重篤な疾患",
+      "発症機序が完全に解明されており、特定の薬剤を使用した場合のみ発症する",
+      "皮膚粘膜眼症候群とは全く関係のない別の疾患である"
+    ],
+    ans: 1,
+    hint: "💡 TEN＝SJSの重い版。10%以上の皮膚が剥離するイメージ。",
+    exp: "<strong>中毒性表皮壊死融解症（TEN・ライエル症候群）</strong>は、38℃以上の高熱を伴い<strong>全身の10%以上</strong>に火傷様の水疱・皮膚の剥離等が認められる重篤な疾患です。<strong>皮膚粘膜眼症候群（SJS）の進展型</strong>とみられており、発症機序の詳細は不明で発症の予測は困難です。"
+  },
+  {
+    id: "ch2-28", chapter: 2, category: "副作用", tagClass: "tag-side",
+    q: "医薬品による肝機能障害について正しいものはどれか？",
+    choices: [
+      "肝機能障害は中毒性のもののみで、アレルギー性のものは存在しない",
+      "有効成分やその代謝物の直接的肝毒性による中毒性のものと、有効成分に対する抗原抗体反応によるアレルギー性のものに大別される",
+      "肝機能障害の症状はすぐに現れるため、使用開始から24時間以内に発見できる",
+      "健康食品やサプリメントでは肝機能障害は起こらない"
+    ],
+    ans: 1,
+    hint: "💡 肝機能障害は「中毒性」と「アレルギー性」の2タイプがある。",
+    exp: "医薬品による肝機能障害は、①有効成分・代謝物の直接的肝毒性が原因の<strong>中毒性</strong>のものと、②有効成分に対する抗原抗体反応が原因の<strong>アレルギー性</strong>のものに大別されます。なお、健康食品として販売されている無承認無許可医薬品による重篤な肝機能障害も知られています。"
+  },
+
+  // ── 骨・筋肉・神経系の補足 ──
+  {
+    id: "ch2-29", chapter: 2, category: "骨格・筋肉", tagClass: "tag-organ",
+    q: "随意筋と不随意筋の説明として正しいものはどれか？",
+    choices: [
+      "骨格筋は不随意筋で、自律神経系に支配されている",
+      "骨格筋は随意筋で体性神経（運動神経）に支配され、平滑筋・心筋は不随意筋で自律神経系に支配される",
+      "心筋は横縞模様がなく、随意的にコントロールできる",
+      "平滑筋は収縮力が強く疲労しやすい、随意筋である"
+    ],
+    ans: 1,
+    hint: "💡 自分で動かせる＝随意筋（骨格筋）、自動的に動く＝不随意筋（平滑筋・心筋）",
+    exp: "<strong>骨格筋</strong>は随意筋で<strong>体性神経系（運動神経）</strong>に支配され、意識的に動かせますが疲労しやすいです。<strong>平滑筋・心筋</strong>は不随意筋で<strong>自律神経系</strong>に支配されます。心筋は不随意筋ですが骨格筋のような横縞模様があり、強い収縮力と持久力を持ちます。"
+  },
+  {
+    id: "ch2-30", chapter: 2, category: "循環器系", tagClass: "tag-organ",
+    q: "「門脈」の説明として正しいものはどれか？",
+    choices: [
+      "心臓と肺をつなぐ主要な血管で、酸素を多く含む血液が流れる",
+      "消化管壁の毛細血管の大部分が集まり、吸収された物質を肝臓に運ぶ血管",
+      "腎臓から膀胱へ尿を運ぶ管",
+      "脳から脊髄へ神経信号を伝える経路"
+    ],
+    ans: 1,
+    hint: "💡 門脈＝消化管→肝臓への「関所」。吸収した栄養や有害物質が必ず通る。",
+    exp: "<strong>門脈</strong>は、消化管壁の毛細血管の大部分が集まって肝臓に入る血管です。消化管で吸収されたアルコール・毒素等の有害物質を含む血液は、<strong>門脈を経由して一度肝臓で代謝・解毒</strong>を受けてから全身を循環する仕組みになっています。肝初回通過効果もこの経路で起こります。"
+  },
+// ── かぜ薬 ──
+  {
+    id: "ch3-1", chapter: 3, category: "かぜ薬", tagClass: "tag-kaze",
+    q: "かぜ薬（総合感冒薬）の働きとして正しいものはどれか？",
+    choices: [
+      "ウイルスの増殖を直接抑えて、かぜを根本から治す",
+      "かぜの諸症状（発熱・咳・鼻水等）を緩和する対症療法薬であり、ウイルスを除去するものではない",
+      "細菌感染を抑える抗生物質として作用する",
+      "免疫機能を高めることで自然治癒を早める"
+    ],
+    ans: 1,
+    hint: "💡 かぜ薬は「症状を和らげる」薬。ウイルスを倒す力はない。",
+    exp: "かぜ薬（総合感冒薬）は、<strong>咳・発熱・鼻水等の諸症状の緩和を目的とした対症療法薬</strong>です。ウイルスの増殖を抑えたり、体内から除去するものではありません。かぜは免疫機構によってウイルスが消滅すれば自然治癒します。安静・栄養・水分補給が基本です。"
+  },
+  {
+    id: "ch3-2", chapter: 3, category: "かぜ薬", tagClass: "tag-kaze",
+    q: "かぜ薬に配合される抗ヒスタミン成分として正しいものはどれか？",
+    choices: [
+      "アセトアミノフェン",
+      "クロルフェニラミンマレイン酸塩",
+      "グアイフェネシン",
+      "コデインリン酸塩"
+    ],
+    ans: 1,
+    hint: "💡 クロルフェニラミン＝くしゃみ・鼻汁を抑える抗ヒスタミン成分の代表格。",
+    exp: "<strong>クロルフェニラミンマレイン酸塩</strong>はかぜ薬に配合される代表的な抗ヒスタミン成分で、くしゃみや鼻汁を抑える目的で用いられます。アセトアミノフェンは解熱鎮痛成分、グアイフェネシンは去痰成分、コデインリン酸塩は鎮咳成分です。"
+  },
+  {
+    id: "ch3-3", chapter: 3, category: "かぜ薬", tagClass: "tag-kaze",
+    q: "かぜ薬のアドレナリン作動成分として正しいものはどれか？",
+    choices: [
+      "トラネキサム酸",
+      "ベラドンナ総アルカロイド",
+      "メチルエフェドリン塩酸塩",
+      "ブロムヘキシン塩酸塩"
+    ],
+    ans: 2,
+    hint: "💡 メチルエフェドリン＝アドレナリン作動成分。依存性があることに注意。マオウも同類。",
+    exp: "<strong>メチルエフェドリン塩酸塩</strong>は鼻粘膜の充血を和らげ、気管・気管支を拡げる目的で配合されるアドレナリン作動成分です。依存性があるため注意が必要です。同様の作用を示す生薬としてマオウがあります。トラネキサム酸は抗炎症成分、ベラドンナ総アルカロイドは抗コリン成分、ブロムヘキシンは去痰成分です。"
+  },
+  {
+    id: "ch3-4", chapter: 3, category: "かぜ薬", tagClass: "tag-kaze",
+    q: "かぜ薬に配合される鎮咳成分のうち、12歳未満の小児への使用が禁忌なものはどれか？",
+    choices: [
+      "デキストロメトルファン臭化水素酸塩水和物",
+      "ノスカピン",
+      "コデインリン酸塩水和物",
+      "チペピジンヒベンズ酸塩"
+    ],
+    ans: 2,
+    hint: "💡 コデイン・ジヒドロコデインは依存性あり＋12歳未満禁忌のセットで覚える。",
+    exp: "<strong>コデインリン酸塩水和物</strong>（及びジヒドロコデインリン酸塩）は、依存性がある鎮咳成分であり、<strong>12歳未満の小児には使用禁忌</strong>となっています。デキストロメトルファン・ノスカピン・チペピジンは12歳未満禁忌ではありません。"
+  },
+  {
+    id: "ch3-5", chapter: 3, category: "かぜ薬", tagClass: "tag-kaze",
+    q: "かぜの抗炎症成分グリチルリチン酸二カリウムについて、過剰摂取に注意が必要な副作用はどれか？",
+    choices: [
+      "腎機能障害",
+      "偽アルドステロン症",
+      "アスピリン喘息",
+      "ライ症候群"
+    ],
+    ans: 1,
+    hint: "💡 グリチルリチン酸＝甘草成分。大量摂取で偽アルドステロン症（むくみ・血圧上昇）。",
+    exp: "グリチルリチン酸二カリウムの作用本体であるグリチルリチン酸は化学構造がステロイド性ホルモンに似ており、<strong>大量摂取で偽アルドステロン症</strong>（体内に塩分・水が貯留しカリウムが失われる）を引き起こすおそれがあります。複数の甘草含有製品の重複服用に注意が必要です。"
+  },
+
+  // ── 解熱鎮痛薬 ──
+  {
+    id: "ch3-6", chapter: 3, category: "解熱鎮痛薬", tagClass: "tag-pain",
+    q: "アスピリンについて正しいものはどれか？",
+    choices: [
+      "15歳未満の小児に対して解熱鎮痛目的であれば使用可能である",
+      "他の解熱鎮痛成分に比べ胃腸障害を起こしやすく、15歳未満の小児にはいかなる場合も使用しない",
+      "血液を凝固しやすくする作用があるため、血栓症の人への使用に注意する",
+      "アスピリン喘息はアスピリン特有の副作用であり、他の解熱鎮痛成分では生じない"
+    ],
+    ans: 1,
+    hint: "💡 アスピリン＝胃腸障害リスク高＋15歳未満禁忌（ライ症候群）。アスピリン喘息は他成分でも起こる。",
+    exp: "アスピリン（アセチルサリチル酸）は他の解熱鎮痛成分に比べ<strong>胃腸障害を起こしやすく</strong>、ライ症候群との関連から<strong>15歳未満の小児にはいかなる場合も使用してはいけません</strong>。また血液を<strong>凝固しにくくする</strong>作用があり、出産予定日12週間以内の使用も避けます。アスピリン喘息は他の解熱鎮痛成分でも生じる可能性があります。"
+  },
+  {
+    id: "ch3-7", chapter: 3, category: "解熱鎮痛薬", tagClass: "tag-pain",
+    q: "アセトアミノフェンの特徴として正しいものはどれか？",
+    choices: [
+      "主として末梢におけるプロスタグランジン産生を抑制して解熱・鎮痛作用を示す",
+      "主として中枢（脳）における作用で解熱・鎮痛効果をもたらし、抗炎症作用は弱い",
+      "抗炎症作用が強く、関節炎の治療に広く用いられる",
+      "小児のインフルエンザ時にも安全に使用できる唯一の解熱鎮痛成分ではない"
+    ],
+    ans: 1,
+    hint: "💡 アセトアミノフェン＝中枢作用型。抗炎症弱い。小児・インフル時も比較的安全な選択肢。",
+    exp: "<strong>アセトアミノフェン</strong>は主として中枢における作用で解熱・鎮痛効果をもたらします。<strong>末梢でのプロスタグランジン産生に対する抑制作用は弱い</strong>ため、抗炎症作用は期待できません。インフルエンザや水痘にかかっている小児への使用に際し、サリチルアミド・エテンザミド等より安全とされ、推奨される場合があります。"
+  },
+  {
+    id: "ch3-8", chapter: 3, category: "解熱鎮痛薬", tagClass: "tag-pain",
+    q: "イブプロフェンについて正しいものはどれか？",
+    choices: [
+      "胃腸への影響が少なく、小児にも使用できる",
+      "抗炎症・解熱・鎮痛作用を持ち、一般用医薬品では15歳未満の小児に使用しない",
+      "アセトアミノフェンと同様に中枢作用が主体で末梢作用は弱い",
+      "腎障害を生じることはなく、高齢者に積極的に推奨できる"
+    ],
+    ans: 1,
+    hint: "💡 イブプロフェン＝抗炎症あり。でも一般用医薬品では15歳未満禁忌。腎障害・無菌性髄膜炎リスクも。",
+    exp: "<strong>イブプロフェン</strong>は抗炎症・解熱・鎮痛の三作用を持ちますが、<strong>一般用医薬品では15歳未満の小児への使用は禁忌</strong>です。腎障害や無菌性髄膜炎を生じることがあり、胃腸障害も起こり得ます。プロスタグランジン産生抑制は末梢での作用も含みます。"
+  },
+  {
+    id: "ch3-9", chapter: 3, category: "解熱鎮痛薬", tagClass: "tag-pain",
+    q: "「アスピリン喘息」について正しいものはどれか？",
+    choices: [
+      "アスピリンのみに特有の副作用で、他の解熱鎮痛成分では起こらない",
+      "アスピリン特有の副作用としてよく知られているが、他の解熱鎮痛成分でも生じる可能性がある",
+      "喘息の既往がある人にのみ起こり、そうでない人には関係ない",
+      "内服薬では生じるが、坐剤では生じない"
+    ],
+    ans: 1,
+    hint: "💡 アスピリン喘息は「アスピリン特有ではない」がポイント。他の解熱鎮痛成分でも起こる！",
+    exp: "アスピリン喘息は「アスピリン特有の副作用」としてよく知られていますが、<strong>これはアスピリン特有の副作用ではなく、他の解熱鎮痛成分（イブプロフェン等）でも生じる可能性</strong>があります。内服薬に限らず坐剤でも起こり得ます。喘息の既往がある人は特に注意が必要です。"
+  },
+
+  // ── 鎮咳去痰薬 ──
+  {
+    id: "ch3-10", chapter: 3, category: "鎮咳去痰薬", tagClass: "tag-kaze",
+    q: "コデインリン酸塩水和物の主な作用として正しいものはどれか？",
+    choices: [
+      "痰の粘度を下げて排出しやすくする去痰作用",
+      "延髄の咳嗽中枢に作用して咳を抑える鎮咳作用（依存性あり）",
+      "気管支を収縮させ咳を抑える作用",
+      "抗ヒスタミン作用によりアレルギー性の咳を抑える"
+    ],
+    ans: 1,
+    hint: "💡 コデイン＝延髄の咳嗽中枢を抑制。麻薬性鎮咳成分なので依存性あり。12歳未満禁忌。",
+    exp: "<strong>コデインリン酸塩水和物</strong>は延髄の咳嗽中枢に作用して咳を抑える鎮咳成分です。<strong>依存性があり、12歳未満の小児には使用禁忌</strong>となっています。ジヒドロコデインリン酸塩も同様の注意が必要です。"
+  },
+  {
+    id: "ch3-11", chapter: 3, category: "鎮咳去痰薬", tagClass: "tag-kaze",
+    q: "去痰成分ブロムヘキシン塩酸塩の作用として正しいものはどれか？",
+    choices: [
+      "気管支を拡張させて呼吸を楽にする",
+      "痰の中の粘性タンパクを溶解・低分子化して痰の切れを良くする",
+      "抗菌作用で気管支の炎症を抑える",
+      "咳嗽中枢を抑制して咳を鎮める"
+    ],
+    ans: 1,
+    hint: "💡 ブロムヘキシン＝痰を溶かして切れやすくする。去痰成分の代表。",
+    exp: "<strong>ブロムヘキシン塩酸塩</strong>は、痰の中に含まれる粘性タンパクを溶解・低分子化して<strong>痰の切れを良くする去痰成分</strong>です。グアイフェネシン、エチルシステイン塩酸塩も同様の去痰成分です。"
+  },
+
+  // ── 胃腸薬 ──
+  {
+    id: "ch3-12", chapter: 3, category: "胃腸薬", tagClass: "tag-stomach",
+    q: "制酸成分として正しいものはどれか？",
+    choices: [
+      "スクラルファート",
+      "炭酸水素ナトリウム（重曹）",
+      "ロートエキス",
+      "ジメチルポリシロキサン"
+    ],
+    ans: 1,
+    hint: "💡 重曹（炭酸水素ナトリウム）＝アルカリ性で胃酸を中和。典型的な制酸成分。",
+    exp: "<strong>炭酸水素ナトリウム（重曹）</strong>は、胃酸（塩酸）をアルカリ性で中和する制酸成分です。他に酸化マグネシウム、水酸化アルミニウムゲル、ケイ酸マグネシウム等も制酸成分です。スクラルファートは胃粘膜保護成分、ロートエキスは抗コリン成分、ジメチルポリシロキサンは消泡成分です。"
+  },
+  {
+    id: "ch3-13", chapter: 3, category: "胃腸薬", tagClass: "tag-stomach",
+    q: "ロートエキスが配合された胃腸薬について正しいものはどれか？",
+    choices: [
+      "胃酸を中和して胃の痛みを和らげる",
+      "抗コリン作用により胃液分泌や胃腸の過剰な動きを抑えるが、口渇・便秘・排尿困難等の副作用がある",
+      "胃粘膜を保護しピロリ菌を除菌する",
+      "腸管の蠕動運動を高めて便通を促す"
+    ],
+    ans: 1,
+    hint: "💡 ロートエキス＝抗コリン成分。胃液↓・胃腸運動↓。口渇・便秘・尿が出にくいの三点セット。",
+    exp: "<strong>ロートエキス</strong>は抗コリン作用（副交感神経を抑制）により、胃液分泌と胃腸の過剰な動きを抑えます。副作用として<strong>口渇・便秘・排尿困難</strong>などが現れることがあり、緑内障・排尿困難のある方への使用に注意が必要です。また、母乳中に移行するため、授乳婦も注意が必要です。"
+  },
+  {
+    id: "ch3-14", chapter: 3, category: "胃腸薬", tagClass: "tag-stomach",
+    q: "健胃薬の成分として正しいものはどれか？",
+    choices: [
+      "炭酸水素ナトリウム（制酸成分）",
+      "オウレン、ゲンチアナ等の苦味健胃成分や、ウイキョウ、ケイヒ等の芳香性健胃成分",
+      "スクラルファート（胃粘膜保護成分）",
+      "パンクレアチン（消化酵素成分）"
+    ],
+    ans: 1,
+    hint: "💡 健胃薬＝胃を「健やかに」する。苦味や香りで唾液・胃液の分泌を促す成分。",
+    exp: "<strong>健胃薬</strong>には、苦味による健胃作用を目的としたオウレン・オウバク・ゲンチアナ等の<strong>苦味健胃成分</strong>や、香りによる健胃作用を目的としたウイキョウ・ケイヒ・チョウジ等の<strong>芳香性健胃成分</strong>が配合されます。これらは味覚や嗅覚への刺激を通じて唾液・胃液の分泌を高めます。"
+  },
+  {
+    id: "ch3-15", chapter: 3, category: "腸の薬", tagClass: "tag-stomach",
+    q: "センナについて正しいものはどれか？",
+    choices: [
+      "腸管内の水分を増やして軟らかくする塩類下剤である",
+      "大腸を刺激して排便を促す大腸刺激性瀉下成分で、妊婦・授乳婦への使用に注意が必要",
+      "腸の蠕動運動を抑制して下痢を止める止瀉成分である",
+      "小腸を刺激して消化液の分泌を促す消化促進成分である"
+    ],
+    ans: 1,
+    hint: "💡 センナ＝大腸刺激性の下剤。センノシドが有効成分。妊婦は早産誘発リスクあり。",
+    exp: "<strong>センナ</strong>中に存在するセンノシドは、胃や小腸では消化されずに大腸に達し、腸内細菌によって分解されて大腸を刺激し排便を促す<strong>大腸刺激性瀉下成分</strong>です。<strong>妊婦には早産を誘発するおそれ</strong>があり、また一部が乳汁中に移行するため授乳婦も注意が必要です。"
+  },
+  {
+    id: "ch3-16", chapter: 3, category: "腸の薬", tagClass: "tag-stomach",
+    q: "ロペラミド塩酸塩について正しいものはどれか？",
+    choices: [
+      "腸内の細菌を殺菌して下痢を止める抗菌成分である",
+      "腸管の運動を抑え水分吸収を高めて下痢を止めるが、感染性下痢・発熱を伴う下痢には使用しない",
+      "腸の蠕動を高めて排便を促す瀉下成分である",
+      "食中毒が疑われる場合に積極的に使用して毒素の排出を抑える"
+    ],
+    ans: 1,
+    hint: "💡 ロペラミド＝強力な止瀉薬。でも感染性下痢には禁忌！毒素を体に閉じ込めてしまう。",
+    exp: "<strong>ロペラミド塩酸塩</strong>は腸管の運動を抑え水分吸収を高めることで下痢を止める止瀉成分です。ただし、<strong>感染性下痢（食中毒が疑われる場合）・発熱を伴う下痢への使用は避ける</strong>必要があります（腸管内の有害物質の排出が妨げられるため）。また、15歳未満の小児、授乳婦への使用も避けます。"
+  },
+  {
+    id: "ch3-17", chapter: 3, category: "腸の薬", tagClass: "tag-stomach",
+    q: "酸化マグネシウムの瀉下作用として正しいものはどれか？",
+    choices: [
+      "大腸の粘膜を刺激して蠕動運動を高める",
+      "腸内で水分を引き寄せ腸管内容物を軟らかくして容量を増大させ便通を促す",
+      "腸内細菌を死滅させて腸内環境を整える",
+      "腸内のガスを吸収して腹部膨満感を解消する"
+    ],
+    ans: 1,
+    hint: "💡 マグネシウム系下剤＝浸透圧で腸内に水を引き込む。塩類下剤とも呼ばれる。",
+    exp: "<strong>酸化マグネシウム</strong>（水酸化マグネシウム、硫酸マグネシウム等も同様）は腸内容物の浸透圧を高めることで糞便中の水分量を増し、また、大腸を刺激して排便を促す<strong>無機塩類（塩類下剤）</strong>です。大腸刺激性瀉下成分（センナ等）とは、腸内に水分を引き寄せ便を軟らかくするという主な仕組みが異なります。"
+  },
+
+  // ── 強心薬 ──
+  {
+    id: "ch3-18", chapter: 3, category: "強心薬", tagClass: "tag-heart",
+    q: "強心薬のセンソについて正しいものはどれか？",
+    choices: [
+      "大量服用しても副作用が出にくい安全な生薬成分である",
+      "微量で強い強心作用を示し、1日用量中5mgを超えて含有する医薬品は劇薬に指定される",
+      "経口服用しても消化管から吸収されないため、外用にのみ使用される",
+      "ウシの胆嚢中に生じた結石を基原とする生薬である"
+    ],
+    ans: 1,
+    hint: "💡 センソ＝微量でも強力。5mg超は劇薬指定。皮膚・粘膜に触れると局所麻酔作用。",
+    exp: "<strong>センソ</strong>はヒキガエル科のアジアヒキガエル等の耳腺の分泌物を集めたものを基原とする生薬で、<strong>微量で強い強心作用</strong>を示します。皮膚や粘膜に触れると局所麻酔作用があるため、口中で噛み砕いてはいけません。<strong>1日用量中センソ5mgを超えて含有する医薬品は劇薬</strong>に指定されています。ウシの胆嚢中の結石を基原とするのはゴオウです。"
+  },
+  {
+    id: "ch3-19", chapter: 3, category: "強心薬", tagClass: "tag-heart",
+    q: "ユビデカレノン（コエンザイムQ10）について正しいものはどれか？",
+    choices: [
+      "心筋細胞に直接刺激を与えて強心作用を示す",
+      "心筋のエネルギー産生を効率よく促す補酵素で、軽度の心疾患に対する強心薬として使用されるが、心臓病の診断を受けた人は医師への相談が必要",
+      "鎮静作用と強心作用を兼ね備え、不安・緊張による動悸に特に有効な成分である",
+      "重篤な心疾患の根本治療薬として広く使用されている"
+    ],
+    ans: 1,
+    hint: "💡 ユビデカレノン＝コエンザイムQ10。エネルギー産生の補助。15歳未満は使用しない。",
+    exp: "<strong>ユビデカレノン（コエンザイムQ10）</strong>は心筋のエネルギー産生を効率よく促す補酵素で、軽度の心疾患に対する強心薬として用いられます。心臓病の診断を受けた人が使用する場合は<strong>医師に相談</strong>する必要があります。また、15歳未満の小児への使用は避けます。"
+  },
+
+  // ── 高コレステロール改善薬 ──
+  {
+    id: "ch3-20", chapter: 3, category: "高コレステロール改善薬", tagClass: "tag-heart",
+    q: "大豆油不けん化物（ソイステロール）の作用として正しいものはどれか？",
+    choices: [
+      "コレステロールの生合成を直接阻害する",
+      "腸管からのコレステロールの吸収を抑えてコレステロール値の改善を助ける",
+      "血中のコレステロールを速やかに分解して排泄を促す",
+      "LDLコレステロールをHDLコレステロールに変換する"
+    ],
+    ans: 1,
+    hint: "💡 ソイステロール（大豆由来）＝腸からのコレステロール吸収を妨げる。",
+    exp: "<strong>大豆油不けん化物（ソイステロール）</strong>は、腸管におけるコレステロールの吸収を抑える働きがあり、コレステロール値の改善を助けます。ポリエンホスファチジルコリンも同様に血中のコレステロール異常を改善する成分として用いられます。"
+  },
+
+  // ── 内服アレルギー用薬 ──
+  {
+    id: "ch3-21", chapter: 3, category: "アレルギー用薬", tagClass: "tag-allergy",
+    q: "プソイドエフェドリン塩酸塩が含まれる鼻炎用内服薬の注意点として正しいものはどれか？",
+    choices: [
+      "眠気を催すことがあるため、車の運転は控える",
+      "心臓病・高血圧・甲状腺機能障害・糖尿病の人への使用に注意が必要",
+      "抗ヒスタミン作用が主体で、鼻水には効果があるが鼻づまりには効かない",
+      "12歳未満の小児への使用は禁忌である"
+    ],
+    ans: 1,
+    hint: "💡 プソイドエフェドリン＝アドレナリン作動成分。血圧・心拍・血糖に影響する。",
+    exp: "<strong>プソイドエフェドリン塩酸塩</strong>はアドレナリン作動成分で鼻粘膜の充血を和らげます。交感神経刺激作用があるため<strong>心臓病・高血圧・甲状腺機能障害・糖尿病</strong>の人への使用には注意が必要です。眠気は主に抗ヒスタミン成分に伴うもので、プソイドエフェドリン自体は眠気よりも中枢興奮作用があります。"
+  },
+  {
+    id: "ch3-22", chapter: 3, category: "アレルギー用薬", tagClass: "tag-allergy",
+    q: "クロモグリク酸ナトリウムの作用として正しいものはどれか？",
+    choices: [
+      "ヒスタミン受容体をブロックしてアレルギー症状を抑える",
+      "肥満細胞からのヒスタミン遊離を抑制する作用を示し、アレルギー症状の予防に用いられる",
+      "コルチゾールと同様のステロイド作用で炎症を強力に抑える",
+      "アドレナリン受容体に結合して鼻粘膜の充血を解消する"
+    ],
+    ans: 1,
+    hint: "💡 クロモグリク酸＝「ヒスタミンが出るのを防ぐ」。抗ヒスタミンとは違う！予防に使う。",
+    exp: "<strong>クロモグリク酸ナトリウム</strong>は、肥満細胞からの<strong>ヒスタミン遊離を抑制する</strong>作用を持ちます。抗ヒスタミン成分がヒスタミン受容体をブロックするのとは機序が異なり、主にアレルギー症状の<strong>予防</strong>目的で用いられます。医療機関での治療を受けている場合は使用前に医師等に相談が必要です。"
+  },
+
+  // ── 目薬 ──
+  {
+    id: "ch3-23", chapter: 3, category: "目薬（眼科用薬）", tagClass: "tag-eye",
+    q: "ネオスチグミンメチル硫酸塩が目薬に配合される目的として正しいものはどれか？",
+    choices: [
+      "眼球内の血管を収縮させて充血を取る",
+      "コリンエステラーゼの働きを抑えることで毛様体筋の調節機能を回復させ、目の疲れを改善する",
+      "眼球の乾燥を防いで涙液分泌を促進する",
+      "細菌の増殖を抑えて結膜炎を治療する"
+    ],
+    ans: 1,
+    hint: "💡 ネオスチグミン＝ピント調節（毛様体筋）のサポート。目の疲れ専用成分。",
+    exp: "<strong>ネオスチグミンメチル硫酸塩</strong>は、コリンエステラーゼの働きを抑えることによって毛様体筋へのアセチルコリンの働きを助け、<strong>目のピント調節機能を回復させて眼精疲労の改善</strong>を目的として配合されます。"
+  },
+  {
+    id: "ch3-24", chapter: 3, category: "目薬（眼科用薬）", tagClass: "tag-eye",
+    q: "点眼薬の正しい使用方法として正しいものはどれか？",
+    choices: [
+      "1回2〜3滴を点眼すると効果が高まる",
+      "1回1滴で十分。結膜嚢には1滴分の容量しかなく、多く点眼しても効果は変わらず副作用リスクが高まる",
+      "点眼直後に目を強く閉じてまばたきをすると吸収が促進される",
+      "複数の点眼薬を同時に使用する場合、間隔を空ける必要はない"
+    ],
+    ans: 1,
+    hint: "💡 目薬は1滴で十分！2滴は無駄な上に副作用リスクが上がる。複数の場合は間隔を空ける。",
+    exp: "結膜嚢の容積（約30μL）に対し、点眼薬1滴は約50μLあり、<strong>一度に何滴も点眼しても効果が増すわけではなく</strong>、むしろ薬液が鼻腔内へ流れ込んで副作用を起こしやすくなります。点眼後はしばらく目を閉じて、目頭を軽く押さえると鼻腔への流出を防げます。複数の点眼薬を使うときは、それぞれの薬液が十分に行き渡るよう間隔を置いて使用します。"
+  },
+
+  // ── 皮膚に用いる薬 ──
+  {
+    id: "ch3-25", chapter: 3, category: "皮膚に用いる薬", tagClass: "tag-skin",
+    q: "インドメタシン含有外皮用薬について正しいものはどれか？",
+    choices: [
+      "すべての年齢の小児に安全に使用できる",
+      "有効成分が皮膚の下の骨格筋・関節部に到達して抗炎症作用を示すが、11歳未満の小児（1%貼付剤は15歳未満）への使用は避ける",
+      "妊娠中でも安全に使用でき、特に制限はない",
+      "塗布後は日光に当たってもアレルギー反応は生じない"
+    ],
+    ans: 1,
+    hint: "💡 インドメタシン外用＝皮膚の下まで届く強力な抗炎症。でも11歳未満（1%貼付剤は15歳未満）は禁忌。",
+    exp: "<strong>インドメタシン</strong>は皮膚から吸収されて皮膚の下層にある骨格筋や関節部まで到達し抗炎症作用を示します。<strong>11歳未満の小児（インドメタシン含量1%の貼付剤では15歳未満）への使用は避ける</strong>必要があります。"
+  },
+  {
+    id: "ch3-26", chapter: 3, category: "皮膚に用いる薬", tagClass: "tag-skin",
+    q: "ケトプロフェン含有外皮用薬について特に注意が必要な副作用はどれか？",
+    choices: [
+      "消化性潰瘍",
+      "光線過敏症（使用中・使用後の紫外線によるアレルギー反応）",
+      "聴力障害",
+      "血液凝固障害"
+    ],
+    ans: 1,
+    hint: "💡 ケトプロフェン外用＝光線過敏症が特徴的な副作用。使用中・使用後も紫外線を避ける。",
+    exp: "<strong>ケトプロフェン</strong>が配合された外皮用薬を使用している間及び使用後も、<strong>光線過敏症</strong>（紫外線照射によるアレルギー性皮膚炎等）を生じるおそれがあるため、使用中・使用後しばらくは戸外活動を避け、塗布部を衣服等で覆って紫外線に当たるのを避けます。チアプロフェン酸・オキシベンゾン等にアレルギーがある人は注意が必要です。"
+  },
+  {
+    id: "ch3-27", chapter: 3, category: "皮膚に用いる薬", tagClass: "tag-skin",
+    q: "みずむし（白癬）の治療薬の成分として正しいものはどれか？",
+    choices: [
+      "インドメタシン（抗炎症成分）",
+      "イミダゾール系抗真菌成分（クロトリマゾール、ミコナゾール硝酸塩等）",
+      "テトラサイクリン塩酸塩（抗菌成分）",
+      "ヒドロコルチゾン（ステロイド性抗炎症成分）"
+    ],
+    ans: 1,
+    hint: "💡 みずむし＝白癬菌（カビ・真菌）が原因。抗真菌薬が必要。抗菌薬では効かない！",
+    exp: "みずむし・たむし等の白癬は白癬菌（真菌）による感染症です。治療には<strong>イミダゾール系抗真菌成分（クロトリマゾール、ミコナゾール硝酸塩、エコナゾール硝酸塩、スルコナゾール硝酸塩等）</strong>や、テルビナフィン塩酸塩等の抗真菌成分が用いられます。細菌に作用する抗菌成分（テトラサイクリン等）では効果がありません。"
+  },
+  {
+    id: "ch3-28", chapter: 3, category: "皮膚に用いる薬", tagClass: "tag-skin",
+    q: "ステロイド性抗炎症成分（ヒドロコルチゾン等）を含む外皮用薬について正しいものはどれか？",
+    choices: [
+      "細菌・ウイルス感染による皮膚炎にも積極的に使用できる",
+      "末梢組織での免疫反応を抑制して炎症を和らげるが、感染が疑われる患部への使用は避ける",
+      "長期間大量に使用しても副作用は生じない",
+      "湿疹・皮膚炎の根本的な原因を治す治癒薬である"
+    ],
+    ans: 1,
+    hint: "💡 ステロイド外用＝炎症を抑えるが感染には禁忌。使いすぎると免疫が下がって感染が悪化する。",
+    exp: "<strong>ステロイド性抗炎症成分</strong>は末梢組織での免疫反応を抑制して炎症を和らげます。ただし、<strong>水痘・みずむし・たむし等や化膿している患部への使用は避けます</strong>（免疫反応の抑制により症状を悪化させるおそれがあるため）。また、広範囲に生じた皮膚症状や慢性の湿疹・皮膚炎を対象とするものではなく、長期連用は避けます。"
+  },
+
+  // ── 歯・口腔 ──
+  {
+    id: "ch3-29", chapter: 3, category: "歯・口腔用薬", tagClass: "tag-skin",
+    q: "口内炎用薬に配合されるステロイド成分について正しいものはどれか？",
+    choices: [
+      "全身への吸収がないため、長期間自由に使用できる",
+      "口腔内への局所適用であっても、その含有量によらず長期連用を避ける必要がある",
+      "口内炎の原因であるウイルスを直接殺菌する作用がある",
+      "妊婦への使用は安全で特に問題ない"
+    ],
+    ans: 1,
+    hint: "💡 口腔のステロイドは局所適用でも長期連用NG。改善しなければ受診を。",
+    exp: "口内炎用薬にステロイド性抗炎症成分が配合されている場合、口腔内に適用されるものであっても、<strong>その含有量によらず長期連用を避ける</strong>必要があります。口内炎が長期間にわたって症状が長引いたり、再発を繰り返す場合は、医師・歯科医師の診療を受けるなどの対応が必要です。"
+  },
+
+  // ── 禁煙補助剤 ──
+  {
+    id: "ch3-30", chapter: 3, category: "禁煙補助剤", tagClass: "tag-allergy",
+    q: "ニコチン置換療法（ニコチンガム・ニコチンパッチ）について正しいものはどれか？",
+    choices: [
+      "喫煙しながら使用することで、ニコチン量を徐々に減らしていける",
+      "喫煙と同時には使用せず、喫煙習慣を絶ったうえで使用する。ニコチン補充でイライラや集中力低下を緩和して禁煙を補助する",
+      "ニコチンアレルギーがない限り、心臓病の患者でも安全に使用できる",
+      "使用開始から数日で依存が完全に断ち切られ効果がなくなる"
+    ],
+    ans: 1,
+    hint: "💡 禁煙補助剤は「禁煙しながら」使うもの。喫煙しながらは禁忌！ニコチン過剰になる。",
+    exp: "<strong>ニコチン置換療法</strong>は、<strong>喫煙を完全に止めたうえで使用する</strong>ものです。使用中・使用直後の喫煙は血中ニコチン濃度が急激に高まるおそれがあり避けます。心臓疾患・脳血管障害・重い高血圧のある人や妊婦は使用前に医師への相談が必要です。うつ病・インスリン治療中の糖尿病の人も注意が必要です。"
+  },
+
+  // ── 滋養強壮保健薬・ビタミン ──
+  {
+    id: "ch3-31", chapter: 3, category: "滋養強壮保健薬", tagClass: "tag-vitamin",
+    q: "ビタミンB1（チアミン塩化物塩酸塩等）の主な働きとして正しいものはどれか？",
+    choices: [
+      "コラーゲンの生成に必要で、欠乏すると壊血病を起こす",
+      "炭水化物からのエネルギー産生に不可欠で、欠乏すると脚気になる",
+      "カルシウムの吸収を促し、欠乏すると骨軟化症・くる病を起こす",
+      "抗酸化作用があり、老化の抑制・免疫機能の維持に関与する"
+    ],
+    ans: 1,
+    hint: "💡 B1＝糖質のエネルギー変換に必要。欠乏→脚気（疲労・手足のしびれ）。",
+    exp: "<strong>ビタミンB1（チアミン）</strong>は炭水化物からのエネルギー産生に不可欠で、神経の正常な働きを維持します。<strong>欠乏すると脚気</strong>（末梢神経障害・むくみ・心不全）を生じます。コラーゲン生成はC、カルシウム吸収はD、抗酸化はEの働きです。"
+  },
+  {
+    id: "ch3-32", chapter: 3, category: "滋養強壮保健薬", tagClass: "tag-vitamin",
+    q: "ビタミンAの過剰摂取について正しいものはどれか？",
+    choices: [
+      "水溶性ビタミンであるため過剰分は速やかに尿中に排泄され、過剰症は生じない",
+      "脂溶性ビタミンであるため過剰摂取で体内に蓄積し、妊婦の大量摂取は胎児の先天異常を起こすおそれがある",
+      "過剰摂取しても視力低下以外の副作用は生じない",
+      "カルシウム代謝を促進するため、高カルシウム血症の原因となるのはDではなくAである"
+    ],
+    ans: 1,
+    hint: "💡 ビタミンA＝脂溶性。妊婦の過剰摂取は胎児の催奇形性リスクあり。要注意！",
+    exp: "<strong>ビタミンA</strong>は脂溶性ビタミンで体内（主に肝臓）に蓄積しやすいため、<strong>過剰摂取で過剰症（頭痛・吐きけ・皮膚の異常等）</strong>が生じます。特に<strong>妊娠3ヶ月以内の妊婦等が大量摂取すると胎児の先天異常</strong>を起こすおそれがあるとされ、過剰摂取に留意が必要です。水溶性ビタミン（B類・C等）は過剰分が排泄されやすいため過剰症は生じにくいです。"
+  },
+  {
+    id: "ch3-33", chapter: 3, category: "滋養強壮保健薬", tagClass: "tag-vitamin",
+    q: "ビタミンDの働きと欠乏症として正しいものはどれか？",
+    choices: [
+      "コラーゲンの生合成に関与し、欠乏すると出血傾向が生じる",
+      "腸管でのカルシウム吸収・骨形成を促し、欠乏すると骨軟化症・乳幼児ではくる病になる",
+      "赤血球の形成を助け、欠乏すると悪性貧血になる",
+      "抗酸化作用があり、欠乏すると過酸化脂質が増加する"
+    ],
+    ans: 1,
+    hint: "💡 D＝カルシウム番長。不足→骨が弱くなる（くる病・骨軟化症）。D過剰→高カルシウム血症。",
+    exp: "<strong>ビタミンD</strong>は腸管でのカルシウム吸収と尿細管でのカルシウム再吸収を促して骨の形成を助けます。<strong>欠乏すると骨歯の発育不良、くる病</strong>が生じます。過剰摂取では<strong>高カルシウム血症・異常石灰化</strong>が起こります。コラーゲン生成はC、赤血球形成補助はB12・葉酸、抗酸化はEの働きです。"
+  },
+
+  // ── 漢方薬 ──
+  {
+    id: "ch3-34", chapter: 3, category: "漢方薬", tagClass: "tag-kampo",
+    q: "漢方処方製剤について正しいものはどれか？",
+    choices: [
+      "天然物由来で副作用がないため、体力や体質に関係なく誰でも使用できる",
+      "「証」（体力・体質・症状の組み合わせ）に合った処方を選ぶことが重要で、合わない場合は副作用が生じることがある",
+      "有効成分が単一で特定されており、作用機序が明確である",
+      "飲み始めてすぐに効果が現れるため、即効性が求められる症状に最適である"
+    ],
+    ans: 1,
+    hint: "💡 漢方＝「証に合わせる」のが大原則。天然物でも副作用はある。甘草・麻黄に要注意。",
+    exp: "漢方処方製剤は患者の体力・体質・症状の組み合わせ（<strong>証</strong>）に合った処方を選ぶことが重要です。<strong>証に合わない処方では副作用が生じることがあります</strong>。また、天然物由来であっても副作用がないわけではなく、特に<strong>カンゾウ（甘草）</strong>を含む製剤の偽アルドステロン症や、<strong>マオウ</strong>を含む製剤の心臓への負担等に注意が必要です。"
+  },
+  {
+    id: "ch3-35", chapter: 3, category: "漢方薬", tagClass: "tag-kampo",
+    q: "防風通聖散（ぼうふうつうしょうさん）について正しいものはどれか？",
+    choices: [
+      "体力のない虚弱な人の冷え性・貧血に用いられる",
+      "体力充実して腹部に皮下脂肪が多い人の肥満症に用いられるが、構成生薬にダイオウを含み便秘傾向の人向けである",
+      "高齢者の認知症予防に特化した漢方処方である",
+      "胃腸の弱い人にも問題なく使用できる"
+    ],
+    ans: 1,
+    hint: "💡 防風通聖散＝「ガッチリ体型の肥満」向け。マオウ・ダイオウ含有。体力がない人には不向き。",
+    exp: "<strong>防風通聖散</strong>は体力充実して腹部に皮下脂肪が多く、便秘がちな人の肥満症・便秘等に用いられます。構成生薬に<strong>マオウ・ダイオウ・カンゾウ</strong>を含むため、胃腸が弱い人には不向きで、体力がない（虚証の）人への使用は避けます。肥満に用いられる漢方には他に防已黄耆湯・大柴胡湯があります。"
+  },
+  {
+    id: "ch3-36", chapter: 3, category: "漢方薬", tagClass: "tag-kampo",
+    q: "小青竜湯（しょうせいりゅうとう）が適すとされる人はどれか？",
+    choices: [
+      "体力充実した肥満気味で、動悸・息切れが著しい人",
+      "体力中等度またはやや虚弱で、うすい水様の痰・鼻水が出る、アレルギー性鼻炎・鼻炎・気管支炎等がある人",
+      "体力が衰えた虚弱な人の不眠・神経症に用いられる",
+      "体力のある人の急性の発熱・頭痛に用いられる"
+    ],
+    ans: 1,
+    hint: "💡 小青竜湯＝水っぽい鼻水・アレルギー性鼻炎。マオウ含有。花粉症にも使われる。",
+    exp: "<strong>小青竜湯</strong>は体力中等度またはやや虚弱で、うすい水様の痰・鼻水が出る人の鼻炎・アレルギー性鼻炎・気管支炎・気管支喘息等に用いられます。構成生薬に<strong>マオウ</strong>を含むため、心臓病・高血圧・甲状腺機能障害の人への使用には注意が必要です。"
+  },
+  {
+    id: "ch3-37", chapter: 3, category: "漢方薬", tagClass: "tag-kampo",
+    q: "カンゾウ（甘草）が含まれる漢方処方の注意点として正しいものはどれか？",
+    choices: [
+      "カンゾウを含む製剤を複数服用しても安全である",
+      "グリチルリチン酸を含むため、複数のカンゾウ含有製剤を重複服用すると偽アルドステロン症を生じるおそれがある",
+      "カンゾウは肝臓を保護する作用があるため、肝機能障害の人は積極的に使用できる",
+      "カンゾウ含有製剤はすべて体力の強い人向けである"
+    ],
+    ans: 1,
+    hint: "💡 カンゾウ（甘草）はグリチルリチン酸の源。重複服用→偽アルドステロン症リスク。",
+    exp: "<strong>カンゾウ（甘草）</strong>はグリチルリチン酸を含み、大量摂取や複数の含有製品を重複使用すると<strong>偽アルドステロン症（ナトリウム・水の貯留、カリウム排泄過剰→むくみ・血圧上昇等）</strong>を生じるおそれがあります。複数の漢方処方を服用する場合、カンゾウを含む製剤の重複に特に注意が必要です。"
+  },
+
+  // ── 公衆衛生用薬（殺菌消毒） ──
+  {
+    id: "ch3-38", chapter: 3, category: "殺菌消毒薬", tagClass: "tag-skin",
+    q: "エタノール（消毒用エタノール）の消毒効果について正しいものはどれか？",
+    choices: [
+      "芽胞形成菌（ボツリヌス菌、炭疽菌等）に対しても強い殺菌力を示す",
+      "細菌・真菌・ウイルスに対して幅広い殺菌消毒作用を示すが、芽胞形成菌には効果がない",
+      "火気に安全で、引火性がないため開放創への使用も推奨される",
+      "高濃度（95%以上）の方が殺菌効果が高い"
+    ],
+    ans: 1,
+    hint: "💡 エタノール＝幅広く効く消毒薬。でも芽胞には×。引火性あり。",
+    exp: "<strong>エタノール（アルコール）</strong>は細菌・真菌・ウイルスに対して幅広い殺菌消毒作用を持ちます。ただし<strong>芽胞形成菌には効果がありません</strong>。粘膜刺激性があるため口唇等の粘膜や目の周りへの使用は避け、また<strong>引火性が高い</strong>ため使用中の火気に注意が必要です。"
+  },
+  {
+    id: "ch3-39", chapter: 3, category: "殺菌消毒薬", tagClass: "tag-skin",
+    q: "クロルヘキシジングルコン酸塩の特徴として正しいものはどれか？",
+    choices: [
+      "結核菌・ウイルスに対しても強い殺菌力を示す",
+      "一般細菌類・真菌類に対して比較的広い殺菌消毒作用を示すが、結核菌・ウイルスへの効果は乏しい",
+      "皮膚への刺激が強いため外皮への使用はできない",
+      "希釈せずに高濃度のまま使用すると殺菌効果が最も高まる"
+    ],
+    ans: 1,
+    hint: "💡 クロルヘキシジン＝手指・皮膚の消毒などに使う。でも結核菌・ウイルスには効きにくい。",
+    exp: "<strong>クロルヘキシジングルコン酸塩</strong>は一般細菌類・真菌類に対して比較的広い殺菌消毒作用を示しますが、<strong>結核菌やウイルスに対する殺菌消毒作用はない（乏しい）</strong>のが特徴です。手指・皮膚の消毒、器具類の消毒等に用いられます。"
+  },
+
+  // ── 一般用検査薬 ──
+  {
+    id: "ch3-40", chapter: 3, category: "一般用検査薬", tagClass: "tag-allergy",
+    q: "一般用妊娠検査薬について正しいものはどれか？",
+    choices: [
+      "月経予定日の前日から使用でき、確実に妊娠の有無を判定できる",
+      "月経予定日が過ぎて概ね1週目以降の検査が推奨され、検査結果からは正常な妊娠かどうかまでは判別できない",
+      "尿中のプロゲステロン（黄体ホルモン）を検出する検査薬である",
+      "検査結果が陽性であれば妊娠が確定するため、医療機関の受診は不要である"
+    ],
+    ans: 1,
+    hint: "💡 妊娠検査薬＝hCG（ヒト絨毛性性腺刺激ホルモン）を検出。月経予定日1週間後が推奨。正常妊娠かは判別できない。",
+    exp: "一般用妊娠検査薬は尿中の<strong>hCG（ヒト絨毛性性腺刺激ホルモン）</strong>の有無を調べるもので、月経予定日が過ぎて<strong>概ね1週目以降</strong>の検査が推奨されます。検査薬は妊娠の早期判定の補助であり、その結果をもって妊娠を断定することはできず、<strong>正常な妊娠かどうかは検査結果では判別できません</strong>。妊娠の確定診断や正常妊娠かの見極めには、専門医による問診・超音波検査等が必要です。"
+  },
+// ── 法律の目的・登録販売者 ──
+  {
+    id: "ch4-1", chapter: 4, category: "法律の目的・登録販売者", tagClass: "tag-law",
+    q: "医薬品医療機器等法（薬機法）の目的として正しいものはどれか？",
+    choices: [
+      "医薬品の製造・販売を規制し、製薬企業の利益を守ることを目的とする",
+      "医薬品等の品質・有効性・安全性の確保、保健衛生上の危害の発生・拡大の防止、医療上特に必要性が高い医薬品等の研究開発促進により保健衛生の向上を図ることを目的とする",
+      "薬剤師の業務独占を確保し、調剤の安全を守ることを主目的とする",
+      "医薬品の輸出促進と国際競争力の強化を目的とする"
+    ],
+    ans: 1,
+    hint: "💡 薬機法の目的＝①品質・有効性・安全性の確保②危害の防止③研究開発促進→保健衛生の向上。",
+    exp: "薬機法（医薬品医療機器等法）は、法第１条において<strong>医薬品等の品質・有効性・安全性の確保、保健衛生上の危害の発生・拡大防止、医療上の必要性が高い医薬品等の研究開発促進により保健衛生の向上を図ること</strong>を目的とすると定めています。製薬企業の利益保護は目的ではありません。"
+  },
+  {
+    id: "ch4-2", chapter: 4, category: "法律の目的・登録販売者", tagClass: "tag-law",
+    q: "登録販売者について正しいものはどれか？",
+    choices: [
+      "一般用医薬品の第一類・第二類・第三類すべてを販売できる資格者である",
+      "都道府県知事が行う試験に合格し、都道府県知事の登録を受けた者で、第二類・第三類医薬品を販売できる",
+      "厚生労働大臣が行う試験に合格した者で、全都道府県で自動的に有効な資格である",
+      "薬剤師と同等の権限を持ち、調剤業務も行うことができる"
+    ],
+    ans: 1,
+    hint: "💡 登録販売者＝都道府県知事の試験合格＋都道府県知事への登録。第2類・第3類のみ販売可。",
+    exp: "登録販売者は、<strong>都道府県知事が行う試験に合格した者であって、都道府県知事の登録を受けた者</strong>（法第36条の8第2項）です。<strong>第二類医薬品・第三類医薬品</strong>の販売・授与ができますが、第一類医薬品は薬剤師のみが販売できます。調剤業務は薬剤師の業務です。"
+  },
+  {
+    id: "ch4-3", chapter: 4, category: "法律の目的・登録販売者", tagClass: "tag-law",
+    q: "登録販売者の販売従事登録に関する記述として正しいものはどれか？",
+    choices: [
+      "登録事項に変更が生じたときは、60日以内に届け出なければならない",
+      "登録事項に変更が生じたときは、30日以内に届け出なければならない",
+      "一般用医薬品の販売に従事しなくなったときは、1年以内に登録の消除を申請する",
+      "複数の都道府県で同時に登録を受けることができる"
+    ],
+    ans: 1,
+    hint: "💡 変更届＝30日以内。従事しなくなった場合も30日以内に消除申請。複数登録は不可。",
+    exp: "登録販売者は、<strong>登録事項に変更を生じたときは30日以内</strong>に届け出なければならず（規則第159条の9）、一般用医薬品の販売等に従事しようとしなくなったときも<strong>30日以内</strong>に登録消除を申請しなければなりません（規則第159条の10）。また、<strong>二以上の都道府県での同時登録はできません</strong>。"
+  },
+
+  // ── 医薬品の定義・分類 ──
+  {
+    id: "ch4-4", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "医薬品の定義（法第2条第1項）として正しいものはどれか？",
+    choices: [
+      "日本薬局方に収められているものに限定される",
+      "日本薬局方に収められているもの、疾病の診断・治療・予防を目的とする物、人の身体の構造・機能に影響を及ぼすことが目的とされている物（いずれも機械器具等でないもの）の3種類",
+      "薬剤師が処方箋に基づいて調剤したものだけが医薬品である",
+      "厚生労働大臣の承認を受けたものだけが医薬品として認められる"
+    ],
+    ans: 1,
+    hint: "💡 医薬品の定義は3号立て。①日局収載②疾病診断・治療・予防③身体構造・機能への影響。",
+    exp: "医薬品は法第2条第1項において、<strong>①日本薬局方に収められているもの、②人・動物の疾病の診断・治療・予防に使用されることが目的とされている物（機械器具等でないもの）、③人・動物の身体の構造・機能に影響を及ぼすことが目的とされている物（機械器具等でないもの）</strong>の3種類と定義されています。"
+  },
+  {
+    id: "ch4-5", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "要指導医薬品について正しいものはどれか？",
+    choices: [
+      "薬剤師でなくても、登録販売者が販売できる",
+      "薬剤師が対面等により情報提供・薬学的知見に基づく指導を行うことが必要で、インターネット販売は認められていない（特定要指導医薬品は対面のみ）",
+      "一般用医薬品と同じリスク区分の医薬品で、販売方法も同様である",
+      "医療用医薬品から直接、要指導医薬品の指定を経ずに一般用医薬品になる"
+    ],
+    ans: 1,
+    hint: "💡 要指導医薬品＝薬剤師のみ販売可。対面等による情報提供義務あり。ネット販売×（特定要指導は対面のみ）。",
+    exp: "<strong>要指導医薬品は薬剤師のみが販売</strong>でき、対面等による情報提供・薬学的知見に基づく指導が必要です。登録販売者は販売できません。特定要指導医薬品は薬剤師が<strong>対面により</strong>販売することが必要です。一定期間を経て薬事審議会で適切と認められた場合は一般用医薬品に分類されます。"
+  },
+  {
+    id: "ch4-6", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "一般用医薬品のリスク区分について正しいものはどれか？",
+    choices: [
+      "第一類医薬品はリスクが最も低く、第三類医薬品がリスク最大である",
+      "第一類医薬品は特に注意が必要なもの（リスクが最も高い）、第二類は比較的高い、第三類はそれ以外で日常生活に支障を来す程度ではないが副作用が起こるおそれはある",
+      "第三類医薬品には副作用が全くないため、どれだけ服用しても安全である",
+      "第二類医薬品はすべて薬剤師のみが販売できる"
+    ],
+    ans: 1,
+    hint: "💡 リスクの高い順：第一類＞第二類＞第三類。第三類も副作用が起こるおそれはある。",
+    exp: "一般用医薬品のリスク区分は法第36条の7に規定されています。<strong>第一類医薬品</strong>は日常生活に支障を来す程度の健康被害が生じるおそれがあるもので特に注意が必要なもの（リスクが最も高い）。<strong>第二類医薬品</strong>は比較的リスクが高いもの。<strong>第三類医薬品</strong>はそれ以外ですが、<strong>身体の変調・不調が起こるおそれはあります</strong>。第二類・第三類は薬剤師または登録販売者が販売できます。"
+  },
+  {
+    id: "ch4-7", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "毒薬・劇薬について正しいものはどれか？",
+    choices: [
+      "毒薬は白地に赤枠・赤字、劇薬は黒地に白枠・白字で「毒」「劇」の文字が記載される",
+      "毒薬は黒地に白枠・白字で「毒」、劇薬は白地に赤枠・赤字で「劇」の文字が容器等に記載される",
+      "14歳未満への交付が禁止されており、18歳未満には販売できない",
+      "現在の一般用医薬品には毒薬・劇薬に該当するものがある"
+    ],
+    ans: 1,
+    hint: "💡 毒薬＝黒地に白字「毒」。劇薬＝白地に赤字「劇」。14歳未満交付禁止。一般用は現在なし。",
+    exp: "<strong>毒薬は黒地に白枠・白字で「毒」</strong>、<strong>劇薬は白地に赤枠・赤字で「劇」</strong>の文字を容器等に記載しなければなりません（法第44条）。また、<strong>14歳未満の者その他安全な取扱いに不安がある者への交付は禁止</strong>されています（法第47条）。現在のところ、毒薬・劇薬で一般用医薬品のものはありません。"
+  },
+  {
+    id: "ch4-8", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "指定濫用防止医薬品として指定される成分として正しいものはどれか？",
+    choices: [
+      "アセトアミノフェン・イブプロフェン・ロキソプロフェン",
+      "エフェドリン・コデイン・ジヒドロコデイン・ジフェンヒドラミン・デキストロメトルファン・プソイドエフェドリン・ブロモバレリル尿素・メチルエフェドリン",
+      "グリチルリチン酸・センノシド・ロペラミド",
+      "インドメタシン・ケトプロフェン・クロトリマゾール"
+    ],
+    ans: 1,
+    hint: "💡 濫用防止＝興奮・抑制・幻覚のおそれがある成分。エフェドリン類・コデイン類・ジフェンヒドラミン・DXM・ブロモバレリル尿素。",
+    exp: "指定濫用防止医薬品は、乱用された場合に<strong>中枢神経系の興奮・抑制または幻覚を生じるおそれ</strong>がある成分として、<strong>エフェドリン・コデイン・ジヒドロコデイン・ジフェンヒドラミン・デキストロメトルファン・プソイドエフェドリン・ブロモバレリル尿素・メチルエフェドリン</strong>（いずれも外用剤を除く）が指定されています。"
+  },
+
+  // ── 容器・添付文書への記載 ──
+  {
+    id: "ch4-9", chapter: 4, category: "容器・添付文書記載事項", tagClass: "tag-label",
+    q: "医薬部外品について正しいものはどれか？",
+    choices: [
+      "医薬品と同等の承認が必要で、薬局・店舗販売業でのみ販売できる",
+      "厚生労働大臣の承認（または基準への適合）が必要で、効能効果の範囲は定められており、人体に対する作用が緩和なもの",
+      "食品と同じ基準で管理され、誰でも自由に製造・販売できる",
+      "医薬品に比べてリスクが高いため、薬剤師のみが販売できる"
+    ],
+    ans: 1,
+    hint: "💡 医薬部外品＝人体への作用が緩和。厚労大臣の承認または基準適合が必要。ドラッグストアなどで販売可。",
+    exp: "<strong>医薬部外品</strong>は吐きけの防止、脱毛の防止、育毛・除毛、口臭・体臭の防止、あせも・ただれの防止、衛生害虫の防除などを目的とする物で、<strong>人体に対する作用が緩和なもの</strong>です。<strong>厚生労働大臣の承認</strong>（または基準への適合）が必要で、効能効果の範囲が定められています。薬局・一般小売店等でも販売できます。"
+  },
+  {
+    id: "ch4-10", chapter: 4, category: "容器・添付文書記載事項", tagClass: "tag-label",
+    q: "保健機能食品等について正しいものはどれか？",
+    choices: [
+      "特定保健用食品・機能性表示食品・栄養機能食品の3種類があり、いずれも医薬品的な効能効果を標榜できる",
+      "特定保健用食品（トクホ）は消費者庁長官の許可が必要。栄養機能食品は基準を満たせば届出不要。機能性表示食品は消費者庁への届出が必要",
+      "栄養機能食品は厚生労働大臣の承認が必要で、疾病の予防効果を表示できる",
+      "機能性表示食品は国が安全性と機能性を審査・承認した上で表示が認められる"
+    ],
+    ans: 1,
+    hint: "💡 トクホ＝消費者庁長官許可。栄養機能食品＝届出不要（基準適合）。機能性表示＝消費者庁届出のみ（国審査なし）。",
+    exp: "<strong>特定保健用食品（トクホ）</strong>は消費者庁長官の許可が必要。<strong>栄養機能食品</strong>はビタミン・ミネラル等の栄養成分が基準値の範囲内であれば届出不要で栄養機能を表示できます。<strong>機能性表示食品</strong>は科学的根拠に基づく機能性を消費者庁に届出することで表示できますが、<strong>国が審査・承認するものではありません</strong>。"
+  },
+
+  // ── 販売業の許可 ──
+  {
+    id: "ch4-11", chapter: 4, category: "販売業の許可", tagClass: "tag-shop",
+    q: "医薬品の販売業の許可の種類として正しいものはどれか？",
+    choices: [
+      "薬局・一般小売業・調剤薬局の3種類",
+      "店舗販売業・配置販売業・卸売販売業の3種類",
+      "第一類販売業・第二類販売業・第三類販売業の3種類",
+      "薬剤師販売業・登録販売者販売業・一般販売業の3種類"
+    ],
+    ans: 1,
+    hint: "💡 販売業の許可＝3種類。店舗販売業・配置販売業・卸売販売業。薬局は別（販売業の許可は不要）。",
+    exp: "医薬品の販売業の許可は法第25条において<strong>店舗販売業・配置販売業・卸売販売業の3種類</strong>と定められています。薬局は調剤の場所であり、医薬品の販売業の許可は必要としません。また、<strong>一般の生活者に直接販売</strong>できるのは店舗販売業と配置販売業のみです。許可は<strong>6年ごと</strong>に更新が必要です。"
+  },
+  {
+    id: "ch4-12", chapter: 4, category: "販売業の許可", tagClass: "tag-shop",
+    q: "店舗販売業について正しいものはどれか？",
+    choices: [
+      "医療用医薬品・要指導医薬品・一般用医薬品すべてを販売できる",
+      "一般用医薬品および要指導医薬品以外の医薬品（医療用医薬品）の販売は認められていない",
+      "第一類医薬品は薬剤師がいなくても登録販売者が販売できる",
+      "インターネット販売（特定販売）は一切認められていない"
+    ],
+    ans: 1,
+    hint: "💡 店舗販売業＝要指導医薬品＋一般用医薬品のみ。医療用は×。第1類は薬剤師のみ。",
+    exp: "店舗販売業は、<strong>一般用医薬品および要指導医薬品以外の医薬品（医療用医薬品等）の販売等は認められていません</strong>（法第27条）。医療用医薬品の販売は薬局および卸売販売業者に限られます。第一類医薬品は薬剤師のみが販売できます。なお、要件を満たせばインターネット販売（特定販売）は認められています。"
+  },
+  {
+    id: "ch4-13", chapter: 4, category: "販売業の許可", tagClass: "tag-shop",
+    q: "配置販売業について正しいものはどれか？",
+    choices: [
+      "医療用医薬品も含めすべての医薬品を配置できる",
+      "一般用医薬品のうち経年変化が起こりにくい等の基準に適合するものに限り配置でき、現金売りは認められない",
+      "要指導医薬品を配置することができる",
+      "第一類医薬品は登録販売者が配置できる"
+    ],
+    ans: 1,
+    hint: "💡 配置販売業＝先用後利（使ってから払う）。経年変化しにくい一般用のみ。要指導・医療用は×。",
+    exp: "配置販売業は、<strong>一般用医薬品のうち経年変化が起こりにくいこと等の厚生労働大臣の定める基準に適合するもの</strong>のみ配置できます（法第31条）。要指導医薬品・医療用医薬品は配置できません。また、<strong>先用後利（使用した後に代金を受け取る）によらず現金売りを行うことは配置による販売行為にあたらず</strong>、認められていません。"
+  },
+  {
+    id: "ch4-14", chapter: 4, category: "販売業の許可", tagClass: "tag-shop",
+    q: "薬局について正しいものはどれか？",
+    choices: [
+      "薬局は医薬品の販売業の許可を受けなければ開設できない",
+      "薬局は都道府県知事（保健所設置市・特別区では市長・区長）の許可を受けて開設でき、医療用医薬品・要指導医薬品・一般用医薬品を取り扱える",
+      "薬局の管理者は薬剤師でなくても登録販売者であれば認められる",
+      "薬局という名称は、薬局として許可を受けていない場所でも自由に使用できる"
+    ],
+    ans: 1,
+    hint: "💡 薬局＝都道府県知事許可（保健所設置市・特別区は市長・区長）。管理者は薬剤師のみ。名称独占。",
+    exp: "薬局は<strong>都道府県知事（保健所設置市・特別区では市長・区長）の許可</strong>を受けて開設でき、医療用医薬品・要指導医薬品・一般用医薬品を取り扱えます（法第4条）。薬局の管理者は<strong>薬剤師</strong>でなければなりません（法第7条）。また、<strong>薬局という名称は許可を受けた場所以外では使用できません</strong>（法第6条）。"
+  },
+
+  // ── 情報提供・販売従事者 ──
+  {
+    id: "ch4-15", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "リスク区分に応じた販売従事者として正しいものはどれか？",
+    choices: [
+      "第一類・第二類・第三類すべて、薬剤師または登録販売者が販売できる",
+      "第一類医薬品は薬剤師のみ、第二類・第三類医薬品は薬剤師または登録販売者が販売できる",
+      "第一類は薬剤師のみ、第二類は登録販売者のみ、第三類は誰でも販売できる",
+      "登録販売者は第三類医薬品のみ販売できる"
+    ],
+    ans: 1,
+    hint: "💡 第1類＝薬剤師のみ。第2類・第3類＝薬剤師OR登録販売者。これは絶対覚える！",
+    exp: "法第36条の9により、<strong>第一類医薬品は薬剤師のみが販売・授与</strong>できます。<strong>第二類医薬品・第三類医薬品は薬剤師または登録販売者</strong>が販売・授与できます。要指導医薬品については薬剤師のみが販売でき、特定要指導医薬品は薬剤師が対面により販売しなければなりません。"
+  },
+  {
+    id: "ch4-16", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "第一類医薬品の情報提供について正しいものはどれか？",
+    choices: [
+      "情報提供は努力義務であり、提供しなくても販売できる",
+      "薬剤師が書面を用いて情報提供し、購入者が内容を理解したことを確認した後に販売する。購入者が「説明不要」と表明し薬剤師が適正使用と判断した場合は例外",
+      "登録販売者が書面を用いて情報提供することもできる",
+      "口頭での情報提供のみで書面は不要"
+    ],
+    ans: 1,
+    hint: "💡 第1類＝薬剤師が書面で情報提供→理解確認→販売。購入者が「不要」と言えば例外あり。",
+    exp: "第一類医薬品は<strong>薬剤師が書面を用いて情報提供し、購入者が内容を理解したことを確認した後</strong>でなければ販売できません（法第36条の10第1項、規則第159条の15）。ただし、<strong>購入者から「説明不要」の意思表明があり、薬剤師が適正使用と判断した場合は適用しない</strong>こととされています（法第36条の10第6項）。"
+  },
+  {
+    id: "ch4-17", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "第二類医薬品の情報提供について正しいものはどれか？",
+    choices: [
+      "義務として書面を用いた情報提供が必要で、行わなければ販売できない",
+      "薬剤師または登録販売者が必要な情報を提供するよう努めなければならない（努力義務）",
+      "第二類医薬品の情報提供には法上の規定がなく、自由に販売できる",
+      "第三類医薬品と同様で情報提供は不要である"
+    ],
+    ans: 1,
+    hint: "💡 第2類＝情報提供は「努力義務」。第1類（義務）とは違う！第3類は法上の規定なし（望ましい）。",
+    exp: "第二類医薬品の情報提供は<strong>努力義務</strong>とされており（法第36条の10第3項）、薬剤師または登録販売者が必要な情報を提供するよう努めなければなりません。第一類医薬品（義務）とは異なります。第三類医薬品については法上の規定は特になく、提供することが望ましいとされています。"
+  },
+  {
+    id: "ch4-18", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "指定第二類医薬品について正しいものはどれか？",
+    choices: [
+      "第二類医薬品より安全なもので、情報提供の必要性が低い",
+      "第二類医薬品のうち特に注意が必要なもので、禁忌事項の確認や専門家への相談を勧める旨を購入者が確実に認識できるようにするための措置が必要",
+      "第一類医薬品に準ずる扱いで、薬剤師のみが販売できる",
+      "指定第二類医薬品はすべて陳列を禁止されている"
+    ],
+    ans: 1,
+    hint: "💡 指定第二類＝第2類の中で特に注意が必要なもの。禁忌確認・相談勧奨の措置が必要。",
+    exp: "<strong>指定第二類医薬品</strong>は第二類医薬品のうち、特定の使用者（小児・妊婦等）や相互作用に関して重大な副作用リスクがある成分、または依存性・習慣性がある成分を含むものです。<strong>購入者が禁忌事項を確認し、専門家に相談することを勧める旨を確実に認識できるようにするための措置</strong>を講じなければなりません。"
+  },
+  {
+    id: "ch4-19", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "指定濫用防止医薬品の販売に関して正しいものはどれか？",
+    choices: [
+      "18歳以上であれば何個でも購入できる",
+      "薬剤師または登録販売者が書面を用いて情報提供し、購入者が18歳未満の場合は氏名を確認するなどの対応が必要。また、規則で定める数量を超えて販売できない",
+      "乱用防止のため、一般消費者への販売は全面禁止である",
+      "インターネット（特定販売）での販売は一切できない"
+    ],
+    ans: 1,
+    hint: "💡 濫用防止医薬品＝書面での情報提供必須。18歳未満は氏名確認。販売数量の上限あり。",
+    exp: "指定濫用防止医薬品の販売に際しては、<strong>薬剤師または登録販売者が書面を用いて情報提供</strong>しなければなりません。<strong>購入者が18歳未満の場合は氏名を確認</strong>し、<strong>規則で定める数量を超えた販売は禁止</strong>されています（法第36条の11）。購入者の購入状況を確認し、適正な使用目的であることを確かめることも求められます。"
+  },
+  {
+    id: "ch4-20", chapter: 4, category: "リスク区分に応じた販売・情報提供", tagClass: "tag-info",
+    q: "第一類・要指導医薬品を販売した場合の記録保存について正しいものはどれか？",
+    choices: [
+      "記録は不要で、薬剤師が覚えていれば十分である",
+      "品名・数量・販売した日時・販売した薬剤師の氏名・情報提供の内容を理解したことの確認結果等を書面に記載し、2年間保存しなければならない",
+      "記録は1年間保存すればよい",
+      "記録は薬局の任意であり、法的義務はない"
+    ],
+    ans: 1,
+    hint: "💡 第1類・要指導の記録＝義務。品名・数量・日時・薬剤師氏名・理解確認結果を2年間保存。",
+    exp: "薬局開設者・店舗販売業者が要指導医薬品・第一類医薬品を販売した場合は、<strong>品名・数量・販売日時・薬剤師の氏名・情報提供を受けた者が内容を理解したことの確認結果等を書面に記載し、2年間保存しなければなりません</strong>（法第9条第1項等）。第二類・第三類医薬品の記録は努力義務です。"
+  },
+
+  // ── 陳列・掲示 ──
+  {
+    id: "ch4-21", chapter: 4, category: "陳列・掲示等", tagClass: "tag-info",
+    q: "一般用医薬品の陳列について正しいものはどれか？",
+    choices: [
+      "すべてのリスク区分の医薬品を同じ場所に混在させて陳列してよい",
+      "第一類医薬品は薬剤師が常駐できる情報提供を行う場所の近くに陳列し、第二類・第三類とは区別して陳列しなければならない",
+      "第三類医薬品は食品と一緒に陳列することが義務づけられている",
+      "要指導医薬品は一般用医薬品と同じ場所に陳列できる"
+    ],
+    ans: 1,
+    hint: "💡 陳列は区分ごとに分ける。第1類は情報提供場所の近く。要指導は一般用と区別して陳列。",
+    exp: "一般用医薬品はリスク区分ごとに区別して陳列しなければなりません。<strong>第一類医薬品</strong>は情報提供を行う設備のある場所の近くに陳列し、<strong>要指導医薬品は一般用医薬品と区別して陳列</strong>しなければなりません。各リスク区分の医薬品を混在させた陳列は認められません。"
+  },
+  {
+    id: "ch4-22", chapter: 4, category: "陳列・掲示等", tagClass: "tag-info",
+    q: "薬局・店舗における掲示について正しいものはどれか？",
+    choices: [
+      "掲示は任意であり、法的な義務はない",
+      "薬局開設者・店舗販売業者は、当該薬局・店舗の見やすい場所に、取り扱う医薬品のリスク区分や相談窓口等の一定事項を掲示しなければならない",
+      "掲示内容に制限はなく、何を掲示してもよい",
+      "掲示は店舗内の見えにくい場所でもよい"
+    ],
+    ans: 1,
+    hint: "💡 掲示義務あり。リスク区分ごとの販売に関するルール・相談窓口等を見やすい場所に掲示。",
+    exp: "薬局開設者・店舗販売業者は、当該薬局・店舗の<strong>見やすい場所</strong>に、取り扱う医薬品のリスク区分に応じた販売従事者、情報提供の内容、相談窓口等の<strong>一定の事項を掲示しなければなりません</strong>（法第9条の3等）。これは購入者が適切な情報を得られるようにするための規定です。"
+  },
+
+  // ── 特定販売（インターネット販売）──
+  {
+    id: "ch4-23", chapter: 4, category: "特定販売（ネット販売）", tagClass: "tag-shop",
+    q: "特定販売（インターネット販売等）について正しいものはどれか？",
+    choices: [
+      "要指導医薬品はインターネット販売が認められている",
+      "一般用医薬品は特定販売が認められているが、要指導医薬品は認められていない",
+      "第一類医薬品のみインターネット販売が禁止されている",
+      "すべての医薬品について、インターネット販売は全面的に禁止されている"
+    ],
+    ans: 1,
+    hint: "💡 特定販売（ネット）OK＝一般用医薬品。要指導医薬品はネット販売×（対面等が必要）。",
+    exp: "<strong>一般用医薬品については特定販売（インターネット・電話等を通じた販売）が認められています</strong>が、<strong>要指導医薬品は対面等による情報提供が必要なため、インターネット販売は認められていません</strong>。特定販売においても、販売できるのは当該店舗に在庫がある医薬品に限られます。"
+  },
+
+  // ── 広告規制 ──
+  {
+    id: "ch4-24", chapter: 4, category: "適正な販売広告", tagClass: "tag-ad",
+    q: "医薬品の広告の3要件として正しいものはどれか？",
+    choices: [
+      "①製薬企業が依頼していること②テレビ・ラジオ等のマスメディアで行われること③1回の放送が30秒以上であること",
+      "①顧客を誘引する（購入意欲を昂進させる）意図が明確②特定の医薬品の商品名が明らかにされている③一般人が認知できる状態であること",
+      "①虚偽の内容であること②広告主が明示されていること③商品価格が表示されていること",
+      "①薬局で掲示されていること②薬剤師が作成していること③効能効果が誇張されていること"
+    ],
+    ans: 1,
+    hint: "💡 広告の3要件：①購入意欲を昂進させる意図②商品名が明確③一般人が認知できる状態。3つ全部揃って初めて広告。",
+    exp: "医薬品の広告に該当するかどうかは、<strong>①顧客を誘引する（顧客の購入意欲を昂進させる）意図が明確であること②特定の医薬品の商品名（販売名）が明らかにされていること③一般人が認知できる状態であること</strong>、の3要件をすべて満たす場合に広告に該当すると判断されます。"
+  },
+  {
+    id: "ch4-25", chapter: 4, category: "適正な販売広告", tagClass: "tag-ad",
+    q: "医薬品の誇大広告等（法第66条）について正しいものはどれか？",
+    choices: [
+      "虚偽または誇大な広告は禁止されているが、医薬関係者による推薦コメントの表示は許可されている",
+      "虚偽または誇大な広告はもちろん、医師その他が保証したと誤解されるおそれがある記事の広告も禁止。承認前の医薬品の広告も禁止",
+      "製薬企業による広告は規制対象だが、薬局が行うチラシ広告は規制対象外",
+      "テレビ・ラジオ広告のみが対象で、インターネット広告は規制されていない"
+    ],
+    ans: 1,
+    hint: "💡 法66条＝誰でも（何人も）誇大広告禁止。推薦・保証表現も禁止。承認前の広告は法68条で禁止。",
+    exp: "法第66条は<strong>「何人も」</strong>虚偽・誇大な広告を行ってはならないと規定し、<strong>医師等が保証したと誤解されるおそれがある記事の広告も禁止</strong>しています。製薬企業だけでなく薬局のチラシ・POPも規制対象です。<strong>承認前の医薬品の広告は法第68条で禁止</strong>されています。違反者は2年以下の拘禁刑または200万円以下の罰金です。"
+  },
+  {
+    id: "ch4-26", chapter: 4, category: "適正な販売広告", tagClass: "tag-ad",
+    q: "医薬品の広告として不適切なものはどれか？",
+    choices: [
+      "商品名と価格を記載したチラシ広告",
+      "「天然成分なので副作用がない」という表現の広告",
+      "薬局内のPOP広告に承認された効能効果を記載すること",
+      "ダイレクトメールに一般用医薬品の成分・用法を記載すること"
+    ],
+    ans: 1,
+    hint: "💡 「副作用がない」は虚偽誇大広告。天然物でも副作用がないわけではない。価格記載は直ちに不適当ではない。",
+    exp: "<strong>「天然成分を使用しているので副作用がない」「いくら飲んでも副作用がない」</strong>といった表現は、事実に反する広告表現であり、<strong>過度の消費・乱用を助長するおそれがあるだけでなく、虚偽誇大広告にも該当</strong>します。価格の表示自体は直ちに不適当ではありません。"
+  },
+  {
+    id: "ch4-27", chapter: 4, category: "適正な販売広告", tagClass: "tag-ad",
+    q: "課徴金制度について正しいものはどれか？",
+    choices: [
+      "違反した薬局・店舗に対して、一律100万円の課徴金が課される",
+      "厚生労働大臣が虚偽・誇大広告を行った者に対し、違反期間中の対象商品の売上額の4.5%の課徴金納付を命じる制度",
+      "都道府県知事が課徴金を課す権限を持つ",
+      "課徴金は広告費の10倍に相当する金額が課される"
+    ],
+    ans: 1,
+    hint: "💡 課徴金＝厚労大臣が命令。売上額×4.5%。違反期間中の売上が対象。",
+    exp: "<strong>課徴金制度</strong>は、厚生労働大臣が医薬品等の名称・製造方法・効能効果等に関する虚偽・誇大広告を行った者に対して、<strong>違反を行っていた期間中の対象商品の売上額の4.5%の課徴金を納付させる命令</strong>を行う制度です（法第75条の5の2）。"
+  },
+
+  // ── 適正な販売方法 ──
+  {
+    id: "ch4-28", chapter: 4, category: "適正な販売方法", tagClass: "tag-ad",
+    q: "医薬品の不適正な販売方法として正しいものはどれか？",
+    choices: [
+      "購入者の利便性のため、効能効果が補完的な複数の医薬品を組み合わせて販売すること",
+      "医薬品を懸賞や景品として授与すること（原則として認められていない）",
+      "複数の医薬品をセット販売し、情報提供を十分に行うこと",
+      "薬局が行う医薬品の割引セールのPOP広告"
+    ],
+    ans: 1,
+    hint: "💡 医薬品を景品として授与するのは原則禁止。複数販売は合理性があれば可（効能重複・相互作用リスクは×）。",
+    exp: "<strong>医薬品を懸賞や景品として授与することは原則として認められていません</strong>。一方、複数の医薬品を組み合わせて販売する場合は、購入者への情報提供が十分行える範囲で、組み合わせに合理性があること（効能効果が重複しない・相互作用リスクがない等）が必要です。また、組み合わせた医薬品の法定表示が外から明瞭に見えることも必要です。"
+  },
+
+  // ── 行政の監視指導 ──
+  {
+    id: "ch4-29", chapter: 4, category: "行政庁の監視指導", tagClass: "tag-admin",
+    q: "薬事監視員について正しいものはどれか？",
+    choices: [
+      "薬事監視員は民間団体が任命する",
+      "厚生労働大臣・都道府県知事・保健所設置市の市長・特別区の区長がその職員のうちから命じる",
+      "薬事監視員は薬剤師のみが任命される",
+      "薬事監視員に立入検査の権限はなく、書面による調査のみできる"
+    ],
+    ans: 1,
+    hint: "💡 薬事監視員＝厚労大臣・都道府県知事・保健所設置市の市長・特別区区長が職員の中から命じる。",
+    exp: "<strong>薬事監視員</strong>は、厚生労働大臣・都道府県知事・保健所設置市の市長・特別区の区長が<strong>その職員のうちから命じます</strong>（法第76条の3第1項）。立入検査・書類等の検査・質問・必要最小限の医薬品の収去等の権限を持ちます。薬局や医薬品販売業に関しては、基本的に許可を所管する都道府県等の薬事監視員が監視指導を行います。"
+  },
+  {
+    id: "ch4-30", chapter: 4, category: "行政庁の監視指導", tagClass: "tag-admin",
+    q: "行政庁の監視指導への違反（報告拒否・立入検査妨害等）に対する罰則として正しいものはどれか？",
+    choices: [
+      "3年以下の拘禁刑または300万円以下の罰金",
+      "50万円以下の罰金",
+      "2年以下の拘禁刑または200万円以下の罰金",
+      "1年以下の拘禁刑または100万円以下の罰金"
+    ],
+    ans: 1,
+    hint: "💡 監視指導への違反（報告拒否・検査妨害・虚偽答弁）＝50万円以下の罰金。金額を覚える。",
+    exp: "薬事監視員の立入検査・収去を拒んだり、命じられた報告を怠ったり虚偽報告をした場合、薬剤師・登録販売者を含む従業員が薬事監視員の質問に正当な理由なく答弁しなかったり虚偽答弁をした場合には、<strong>「五十万円以下の罰金に処する」</strong>（法第87条第13号）こととされています。"
+  },
+  {
+    id: "ch4-31", chapter: 4, category: "行政庁の監視指導", tagClass: "tag-admin",
+    q: "行政庁による業務停止命令等について正しいものはどれか？",
+    choices: [
+      "業務停止命令は厚生労働大臣のみが出せる",
+      "都道府県知事等は薬局開設者・医薬品の販売業者が法令違反を行った場合等に許可の取消しや業務の全部・一部の停止を命ずることができる",
+      "業務停止命令には罰則がなく、従わなくてもよい",
+      "苦情窓口への申し立てだけで業務停止処分が決定される"
+    ],
+    ans: 1,
+    hint: "💡 業務停止命令は都道府県知事等が出せる。違反すれば2年以下の拘禁刑。苦情は立入検査のきっかけ。",
+    exp: "<strong>都道府県知事等は、薬事に関する法令違反等がある場合、許可の取消しまたは期間を定めての業務の全部・一部停止を命ずることができます</strong>（法第75条第1項）。業務停止命令に違反した場合は、<strong>2年以下の拘禁刑または200万円以下の罰金</strong>が科されます（法第85条第6号）。"
+  },
+  {
+    id: "ch4-32", chapter: 4, category: "行政庁の監視指導", tagClass: "tag-admin",
+    q: "苦情相談窓口について正しいものはどれか？",
+    choices: [
+      "一般用医薬品の販売に関する苦情は、製薬企業にのみ申し立てできる",
+      "行政庁の薬務主管課・保健所・薬事監視事務所等のほか、国民生活センター・消費生活センター等の民間団体にも苦情相談が寄せられ、必要に応じて行政への通報・問題提起が行われる",
+      "苦情が寄せられても、行政機関が立入検査を行うことはできない",
+      "業界団体への苦情申し立て窓口は存在しない"
+    ],
+    ans: 1,
+    hint: "💡 苦情窓口は行政（薬務主管課・保健所等）と民間（国民生活センター・消費生活センター等）の両方にある。",
+    exp: "一般用医薬品の販売等に関する苦情は、<strong>薬事監視員を任命している行政庁の薬務主管課・保健所・薬事監視事務所等</strong>に寄せられます。また、<strong>国民生活センター・消費生活センター・消費者団体等の民間団体</strong>にも寄せられており、必要に応じて行政庁への通報・問題提起が行われています。業界団体・職能団体でも自主的なチェック窓口が設置されています。"
+  },
+
+  // ── 医薬部外品・化粧品 ──
+  {
+    id: "ch4-33", chapter: 4, category: "医薬部外品・化粧品・食品", tagClass: "tag-food",
+    q: "化粧品について正しいものはどれか？",
+    choices: [
+      "化粧品は医薬品と同等の効能効果の表示が認められている",
+      "化粧品は人体に対する作用が緩和なもので、医薬品的な効能効果（疾病の治療・予防等）を標榜することは認められていない。厚生労働大臣の承認が必要",
+      "化粧品には承認・届出が一切不要で、誰でも自由に製造・販売できる",
+      "化粧品の効能として「アトピー性皮膚炎の治療」を標榜することができる"
+    ],
+    ans: 1,
+    hint: "💡 化粧品＝人体への作用が緩和。医薬品的な効能効果は標榜できない。製造販売には許可（＋成分により承認・届出）が必要。",
+    exp: "<strong>化粧品</strong>は人体の清潔・美化・皮膚・毛髪の健全な状態の維持等を目的とし、<strong>人体に対する作用が緩和なもの</strong>です。<strong>疾病の治療・予防・医薬品的な効能効果を標榜することは認められていません</strong>。製造販売には製造販売業の許可が必要で、原則として品目ごとの届出を行います（厚生労働大臣が指定する成分を含有する場合は品目ごとの承認が必要）。"
+  },
+  {
+    id: "ch4-34", chapter: 4, category: "医薬部外品・化粧品・食品", tagClass: "tag-food",
+    q: "いわゆる健康食品（保健機能食品以外）について正しいものはどれか？",
+    choices: [
+      "健康食品という法的な区分があり、薬機法の規制を受ける",
+      "法的に「健康食品」という区分はなく、食品として扱われる。医薬品的な効能効果を標榜すれば、承認なき医薬品として規制される",
+      "健康食品は医薬品と同等のリスク区分が定められている",
+      "健康食品は薬局・薬店でのみ販売が認められている"
+    ],
+    ans: 1,
+    hint: "💡 「健康食品」に法的区分なし＝食品扱い。医薬品的効能効果を標榜したら無承認医薬品として規制対象に。",
+    exp: "<strong>「健康食品」という法的な区分は存在せず</strong>、一般に食品として扱われます。ただし、食品が<strong>医薬品的な効能効果（疾病の治療・予防等）を標榜すれば、承認等を受けていない医薬品（無承認無許可医薬品）として規制対象</strong>になります（法第55条第2項等）。いわゆる健康食品の中には、安全性や効果に問題があるものも存在し、注意が必要です。"
+  },
+  {
+    id: "ch4-35", chapter: 4, category: "医薬品の分類・取扱い", tagClass: "tag-class",
+    q: "医薬品の無許可販売について正しいものはどれか？",
+    choices: [
+      "薬局開設者または医薬品の販売業の許可を受けた者でなければ、業として医薬品を販売等してはならず、違反すると3年以下の拘禁刑または300万円以下の罰金が科される",
+      "医薬品の無許可販売の罰則は50万円以下の罰金のみである",
+      "個人が自宅で医薬品を販売する場合は許可が不要である",
+      "薬剤師資格があれば、販売業の許可なしに医薬品を販売できる"
+    ],
+    ans: 0,
+    hint: "💡 無許可販売＝法24条違反。3年以下の拘禁刑OR300万円以下の罰金。資格だけでは×、許可が必要。",
+    exp: "法第24条第1項により、<strong>薬局開設者または医薬品の販売業の許可を受けた者でなければ、業として医薬品を販売等してはなりません</strong>。違反した場合は<strong>「3年以下の拘禁刑若しくは300万円以下の罰金に処し、又はこれを併科する」</strong>（法第84条第9号）こととされています。薬剤師資格があっても販売業の許可は別途必要です。"
+  },
+// ── 添付文書の読み方 ──
+  {
+    id: "ch5-1", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "一般用医薬品の添付文書における「してはいけないこと」の記載内容として正しいものはどれか？",
+    choices: [
+      "守らなくてもよいが、念のため記載されている事項",
+      "守らないと症状が悪化する事項、副作用または事故等が起こりやすくなる事項が記載されており、適正使用のために重要と考えられる項目が前段に記載されている",
+      "医師の指示がある場合のみ参照すればよい任意事項",
+      "製薬企業の責任回避のための形式的な記載"
+    ],
+    ans: 1,
+    hint: "💡 「してはいけないこと」＝守らないと症状悪化・副作用・事故のリスクが上がる重要事項。枠囲い・目立つ表示で記載。",
+    exp: "添付文書の「使用上の注意」は「してはいけないこと」「相談すること」「その他の注意」から構成されています。<strong>「してはいけないこと」には、守らないと症状が悪化する事項、副作用または事故等が起こりやすくなる事項</strong>が記載されており、適正使用のために重要と考えられる項目が前段に記載されます。枠囲い・文字の色やポイントを変えるなど、他の記載事項と比べて目立つように記載されています。"
+  },
+  {
+    id: "ch5-2", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書の「次の人は使用（服用）しないこと」の記載について正しいものはどれか？",
+    choices: [
+      "購入者本人にのみ関係する内容で、家族が使用する場合は読まなくてよい",
+      "アレルギーの既往歴、症状や状態、基礎疾患、年齢、妊娠の可能性の有無、授乳の有無等からみて重篤な副作用を生じる危険性が特に高いため、使用を避けるべき人について記載されている",
+      "医師の診断が必要な場合のみ記載され、一般の生活者には関係しない",
+      "記載された条件に当てはまる人でも少量なら使用できる"
+    ],
+    ans: 1,
+    hint: "💡 「次の人は使用しないこと」＝重篤副作用リスクが特に高い人。既往歴・疾病・年齢・妊娠・授乳等が対象。",
+    exp: "「次の人は使用（服用）しないこと」には、<strong>アレルギーの既往歴、症状や状態、基礎疾患、年齢、妊娠の可能性の有無、授乳の有無等からみて重篤な副作用を生じる危険性が特に高いため、使用を避けるべき人</strong>について記載されています。また、その医薬品では改善が期待できない症状等や、使用によって状態が悪化するおそれのある疾病がある場合にも記載されます。"
+  },
+  {
+    id: "ch5-3", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書の「相談すること」における「高齢者」について正しいものはどれか？",
+    choices: [
+      "「高齢者」とは70歳以上を指し、すべて使用禁止となっている",
+      "使用上の注意における「高齢者」とはおよその目安として65歳以上を指し、加齢に伴い副作用等を生じるリスクが高まる傾向にあるため記載されている",
+      "「高齢者」の記載があっても、元気な高齢者は無条件に使用できる",
+      "「高齢者」は「してはいけないこと」に記載され、使用が全面禁止されている"
+    ],
+    ans: 1,
+    hint: "💡 高齢者の目安＝65歳以上。副作用リスクが高まる傾向→相談することに記載。全禁止ではなく慎重判断。",
+    exp: "使用上の注意の記載における<strong>「高齢者」とは、およその目安として65歳以上</strong>を指します。一般に高齢者では加齢に伴い副作用等を生じるリスクが高まる傾向にあり、何らかの持病を抱えていることも多いため「相談すること」の項に記載されています。65歳以上であっても個々の状態に応じて慎重な判断がなされるべきであり、一律に使用禁止ではありません。"
+  },
+  {
+    id: "ch5-4", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書における副作用の記載方法として正しいものはどれか？",
+    choices: [
+      "重篤な副作用のみが記載され、軽微な副作用は省略されている",
+      "まず一般的な副作用について関係部位別に症状が記載され、続いてまれに発生する重篤な副作用が副作用名ごとに症状とともに記載されている",
+      "副作用はすべて五十音順に記載されている",
+      "副作用の記載は法律上の義務がなく、任意記載事項である"
+    ],
+    ans: 1,
+    hint: "💡 副作用の記載順：①一般的な副作用（部位別）→②まれな重篤な副作用（副作用名ごと）の2段構成。",
+    exp: "副作用については、<strong>①まず一般的な副作用について関係部位別に症状が記載され、そのあとに続けて②まれに発生する重篤な副作用について副作用名ごとに症状が記載</strong>されています。一般的な副作用として記載されている症状の中にも、重篤な副作用の初期症状である可能性があるものが含まれているため、軽んじることなく説明がなされることが重要です。"
+  },
+  {
+    id: "ch5-5", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書の「保管及び取扱い上の注意」として正しいものはどれか？",
+    choices: [
+      "医薬品は他の容器に入れ替えて保管すると衛生的で、誤用の防止にもつながる",
+      "錠剤・カプセル剤・散剤等は、取り出したときに室温との急な温度差で湿気を帯びるおそれがあるため、冷蔵庫内での保管は不適当とされている",
+      "すべての医薬品は冷蔵庫で保管することが推奨されている",
+      "使用期限が過ぎていても、未開封であれば品質は保証される"
+    ],
+    ans: 1,
+    hint: "💡 錠剤・カプセル・散剤＝冷蔵庫×（温度差で湿気）。シロップ剤は変質しやすいので冷蔵庫が望ましい。他の容器への入れ替えは誤用・品質変化の原因になるのでNG。",
+    exp: "保管に関して、<strong>シロップ剤などは変質しやすいため、開封後は冷蔵庫内に保管されるのが望ましい</strong>とされています。一方、<strong>錠剤・カプセル剤・散剤等では、取り出したときに室温との急な温度差で湿気を帯びるおそれがあるため、冷蔵庫内での保管は不適当</strong>です。また「他の容器に入れ替えないこと」として、誤用の原因となることや品質が変わることが説明されています。"
+  },
+  {
+    id: "ch5-6", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書の「改訂年月」に関する記載について正しいものはどれか？",
+    choices: [
+      "医薬品の添付文書は一度作成されれば変更されることはない",
+      "医薬品の有効性・安全性等に係る新たな知見や使用に係る情報に基づき必要に応じて随時改訂がなされ、重要な内容が変更された場合には改訂年月を記載し、改訂箇所を明示することとされている",
+      "改訂年月の記載は任意であり、製薬企業の判断に委ねられている",
+      "添付文書は5年に1度の定期改訂が義務づけられている"
+    ],
+    ans: 1,
+    hint: "💡 添付文書は随時改訂される。重要変更→改訂年月＋改訂箇所を明示→以前から使用の人が変更に気づける。",
+    exp: "一般用医薬品を含め、<strong>医薬品の添付文書の内容は変わるものであり、医薬品の有効性・安全性等に係る新たな知見、使用に係る情報に基づき、必要に応じて随時改訂がなされています</strong>。重要な内容が変更された場合には、改訂年月を記載するとともに改訂された箇所を明示することとされており、以前からその医薬品を使用している人が変更箇所に注意を払えるようになっています。"
+  },
+  {
+    id: "ch5-7", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "添付文書の「成分及び分量」の記載について正しいものはどれか？",
+    choices: [
+      "有効成分のみが記載され、添加物は記載不要である",
+      "有効成分の名称・分量とともに添加物として配合されている成分も掲げられており、アレルギーの原因となり得るものもあるため確認が必要",
+      "添加物の成分は企業秘密であり、記載されない",
+      "成分の記載は一般名でなく商品名で記載することが義務づけられている"
+    ],
+    ans: 1,
+    hint: "💡 有効成分＋添加物の両方が記載。添加物もアレルギーの原因になりえる→要確認。",
+    exp: "「成分及び分量」には<strong>有効成分の名称（一般的名称）及び分量が記載</strong>されています。それらの記載とあわせて、<strong>添加物として配合されている成分も掲げられています</strong>。添加物は積極的な薬効を期待して配合されるものではありませんが、<strong>アレルギーの原因となり得ることが知られているものもあり</strong>、その成分に対するアレルギーの既往歴がある人では使用を避ける必要があります。"
+  },
+  {
+    id: "ch5-8", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "「服用後、乗物または機械類の運転操作をしないこと」の記載について正しいものはどれか？",
+    choices: [
+      "すべての医薬品に一律に記載されている注意事項である",
+      "配合されている成分の作用によって眠気や異常なまぶしさ等が引き起こされ、重大な事故につながるおそれがあるため記載されている",
+      "乗り物酔い止め薬（鎮暈薬）にのみ記載される",
+      "この記載は法律上の義務がなく、任意記載事項である"
+    ],
+    ans: 1,
+    hint: "💡 眠気・異常なまぶしさを引き起こす成分が配合→運転操作禁止の記載あり。抗ヒスタミン薬等が代表例。",
+    exp: "「服用後、乗物又は機械類の運転操作をしないこと」は、<strong>その医薬品に配合されている成分の作用によって眠気や異常なまぶしさ等が引き起こされると、重大な事故につながるおそれがある</strong>ため、その症状の内容とともに注意事項が記載されています。抗ヒスタミン成分等の眠気を引き起こす成分を含む医薬品に記載されることが多い事項です。"
+  },
+  {
+    id: "ch5-9", chapter: 5, category: "添付文書の読み方", tagClass: "tag-doc",
+    q: "一般用医薬品の「使用期限」の表示について正しいものはどれか？",
+    choices: [
+      "製造後3年を超えて性状・品質が安定なものは法的な表示義務がないが、流通管理上、外箱等に記載されるのが通常",
+      "すべての医薬品に使用期限の表示が法律上義務づけられている",
+      "使用期限内であれば開封後も記載された期日まで品質が保証される",
+      "配置販売の医薬品には使用期限の表示は不要"
+    ],
+    ans: 1,
+    hint: "💡 使用期限：適切な保存条件で製造後3年超安定なものは表示義務なし。ただし通常は記載あり。開封後は保証されない。",
+    exp: "使用期限の表示については、<strong>適切な保存条件の下で製造後3年を超えて性状及び品質が安定であることが確認されている医薬品において法的な表示義務はありません</strong>が、流通管理等の便宜上、外箱等に記載されるのが通常です。また、表示された使用期限は<strong>未開封状態で保管された場合に品質が保持される期限</strong>であり、いったん開封されたものについては記載されている期日まで品質が保証されない場合があります。"
+  },
+
+  // ── 安全性情報 ──
+  {
+    id: "ch5-10", chapter: 5, category: "安全性情報・情報収集", tagClass: "tag-safety",
+    q: "緊急安全性情報（イエローレター）について正しいものはどれか？",
+    choices: [
+      "A4サイズの青色地の印刷物で、ブルーレターとも呼ばれる",
+      "A4サイズの黄色地の印刷物でイエローレターとも呼ばれ、緊急かつ重大な注意喚起や使用制限が必要な場合に厚生労働省からの命令・指示や製造販売業者の自主決定等に基づいて作成される",
+      "一般の生活者向けに作成される情報提供文書である",
+      "6ヶ月以内に情報提供されることが定められている"
+    ],
+    ans: 1,
+    hint: "💡 緊急安全性情報＝黄色地・イエローレター・1ヶ月以内に情報伝達。安全性速報＝青色地・ブルーレター。",
+    exp: "<strong>緊急安全性情報</strong>は、医薬品等について<strong>緊急かつ重大な注意喚起や使用制限に係る対策が必要な状況</strong>にある場合に、厚生労働省からの命令・指示、製造販売業者の自主決定等に基づいて作成されます。<strong>A4サイズの黄色地の印刷物で、イエローレターとも呼ばれます</strong>。製造販売業者から医療機関や薬局等への直接配布、ダイレクトメール等により<strong>1ヶ月以内</strong>に情報伝達されます。"
+  },
+  {
+    id: "ch5-11", chapter: 5, category: "安全性情報・情報収集", tagClass: "tag-safety",
+    q: "安全性速報（ブルーレター）について正しいものはどれか？",
+    choices: [
+      "A4サイズの黄色地の印刷物でイエローレターとも呼ばれる",
+      "一般的な使用上の注意の改訂情報よりも迅速な注意喚起が必要な場合に作成されるA4サイズの青色地の印刷物で、ブルーレターとも呼ばれる",
+      "3ヶ月以内に情報伝達されることが定められている",
+      "医薬品以外の医療機器には適用されない"
+    ],
+    ans: 1,
+    hint: "💡 安全性速報＝青色地・ブルーレター・1ヶ月以内。緊急安全性情報（黄色）とは別物。一般的な使用上の注意の改訂情報より迅速な注意喚起が必要なときに作成される。",
+    exp: "<strong>安全性速報</strong>は、医薬品等について一般的な使用上の注意の改訂情報よりも<strong>迅速な注意喚起や適正使用のための対応の注意喚起が必要な状況</strong>にある場合に作成されます。<strong>A4サイズの青色地の印刷物で、ブルーレターとも呼ばれます</strong>。製造販売業者から医療機関や薬局等への直接配布等により<strong>1ヶ月以内</strong>に情報伝達されます。"
+  },
+  {
+    id: "ch5-12", chapter: 5, category: "安全性情報・情報収集", tagClass: "tag-safety",
+    q: "医薬品医療機器情報配信サービス（PMDAメディナビ）について正しいものはどれか？",
+    choices: [
+      "医療機関の医師・薬剤師のみが利用できるサービスである",
+      "独立行政法人医薬品医療機器総合機構（PMDA）が医薬品等の安全性に関する特に重要な情報をホームページに掲載するとともに電子メールでタイムリーに配信するサービスで、誰でも利用可能",
+      "有料のサービスで、利用には年会費が必要",
+      "医薬品の購入時にのみ情報提供を受けられるサービス"
+    ],
+    ans: 1,
+    hint: "💡 PMDAメディナビ＝誰でも無料で利用可能。重要な安全性情報をメールでタイムリーに配信。",
+    exp: "<strong>PMDAメディナビ（医薬品医療機器情報配信サービス）</strong>は、独立行政法人医薬品医療機器総合機構（PMDA）が医薬品・医療機器等の安全性に関する特に重要な情報が発出されたときに、ホームページに掲載するとともに、<strong>電子メールによりタイムリーに配信するサービスです</strong>。<strong>このサービスは誰でも利用可能</strong>であり、最新の情報を入手することができます。"
+  },
+  {
+    id: "ch5-13", chapter: 5, category: "安全性情報・情報収集", tagClass: "tag-safety",
+    q: "「医薬品・医療機器等安全性情報」について正しいものはどれか？",
+    choices: [
+      "製薬企業が独自に作成する情報提供文書である",
+      "厚生労働省が医薬品（一般用医薬品を含む）・医療機器等による重要な副作用・不具合等に関する情報をとりまとめ、広く医薬関係者向けに情報提供するもの",
+      "一般の生活者向けに分かりやすく作成された読み物である",
+      "年1回発行されるもので、最新情報の入手には時間がかかる"
+    ],
+    ans: 1,
+    hint: "💡 医薬品・医療機器等安全性情報＝厚労省が医薬関係者向けにまとめた情報。副作用解説・注意改訂内容等を掲載。",
+    exp: "<strong>「医薬品・医療機器等安全性情報」</strong>は、<strong>厚生労働省</strong>が医薬品（一般用医薬品を含む）・医療機器等による重要な副作用・不具合等に関する情報をとりまとめ、<strong>広く医薬関係者向けに情報提供するもの</strong>です。内容としては医薬品の安全性に関する解説記事、使用上の注意の改訂内容等が掲載されており、都道府県・関係学会等へ送付されるほか厚生労働省・PMDA各ホームページにも掲載されます。"
+  },
+
+  // ── 副作用報告制度 ──
+  {
+    id: "ch5-14", chapter: 5, category: "副作用報告制度", tagClass: "tag-safety",
+    q: "医薬品・医療機器等安全性情報報告制度について正しいものはどれか？",
+    choices: [
+      "製薬企業のみが報告義務を負う制度である",
+      "薬局開設者、医師、薬剤師、登録販売者等の医薬関係者は、医薬品の副作用等によるものと疑われる健康被害の発生を知った場合において、必要があると認めるときは厚生労働大臣に報告しなければならない",
+      "報告は医師のみが行え、登録販売者には報告義務がない",
+      "副作用と医薬品との因果関係が明確な場合のみ報告対象となる"
+    ],
+    ans: 1,
+    hint: "💡 報告義務者＝薬局開設者・医師・薬剤師・登録販売者等の医薬関係者。因果関係が不明確でも報告対象になりえる。",
+    exp: "法第68条の10第2項により、<strong>薬局開設者、病院・診療所の開設者または医師、歯科医師、薬剤師、登録販売者、獣医師その他の医薬関係者は、医薬品の副作用等によるものと疑われる健康被害の発生を知った場合において、保健衛生上の危害の発生または拡大を防止するため必要があると認めるときは、その旨を厚生労働大臣に報告しなければならない</strong>とされています。なお、<strong>医薬品との因果関係が必ずしも明確でない場合であっても報告の対象となり得ます</strong>。"
+  },
+  {
+    id: "ch5-15", chapter: 5, category: "副作用報告制度", tagClass: "tag-safety",
+    q: "医薬関係者からの副作用等報告の方法・期限について正しいものはどれか？",
+    choices: [
+      "報告は口頭でもよく、期限は1年以内とされている",
+      "報告書を総合機構に提出することとされており、郵送・ファクシミリ・電子メール等による方法が可能。令和3年4月からウェブサイトへの直接入力による電子的な報告も可能。報告期限は特に定められていないが適宜速やかに報告する",
+      "報告は厚生労働大臣に直接文書で提出しなければならない",
+      "複数の専門家がいる場合は全員が報告書を提出する必要がある"
+    ],
+    ans: 1,
+    hint: "💡 報告先＝総合機構（PMDA）。期限は特に定めなし→速やかに。複数の専門家がいても1名からの提出で十分。",
+    exp: "医薬関係者からの副作用等報告は、<strong>総合機構に報告書を提出する</strong>こととされており、<strong>郵送・ファクシミリ・電子メール等による方法</strong>が可能です。<strong>令和3年4月からは、ウェブサイトに直接入力することによる電子的な報告も可能</strong>となりました。<strong>報告期限は特に定められていません</strong>が、速やかに報告することが求められます。また、複数の専門家がいる場合でも<strong>1名から報告書が提出されれば十分</strong>です。"
+  },
+  {
+    id: "ch5-16", chapter: 5, category: "副作用報告制度", tagClass: "tag-safety",
+    q: "企業からの副作用等報告制度について正しいものはどれか？",
+    choices: [
+      "製造販売業者等は副作用等の報告を義務づけられておらず、自主的に報告するものである",
+      "製造販売業者等は、その製造販売した医薬品について、副作用等によるものと疑われる健康被害の発生等を知ったときは、定められた期限までに厚生労働大臣に報告することが義務づけられている",
+      "企業からの報告は不要で、医療機関からの報告のみで安全対策が行われる",
+      "一般用医薬品については企業からの報告制度は適用されない"
+    ],
+    ans: 1,
+    hint: "💡 企業（製造販売業者）には報告義務あり。期限が定められており、定められた期限までに厚労大臣へ報告。",
+    exp: "法第68条の10第1項の規定に基づき、<strong>製造販売業者等は、その製造販売をし、または承認を受けた医薬品について、副作用等によるものと疑われる健康被害の発生等を知ったときは、定められた期限までに厚生労働大臣に報告することが義務づけられています</strong>。なお、薬局開設者・医療施設の開設者・薬剤師・登録販売者等の医薬関係者は、製造販売業者等が行う情報収集に協力するよう努めなければならないとされています。"
+  },
+  {
+    id: "ch5-17", chapter: 5, category: "副作用報告制度", tagClass: "tag-safety",
+    q: "WHO国際医薬品モニタリング制度について正しいものはどれか？",
+    choices: [
+      "2000年代に入ってから新しく設立された国際制度である",
+      "1961年のサリドマイド薬害事件を契機として、1968年にWHO加盟各国を中心に、各国自らが医薬品の副作用情報を収集・評価する体制として確立された",
+      "日本はWHO加盟国ではないため、この制度の対象外である",
+      "副作用情報の収集のみが目的で、評価・対応措置は行われない"
+    ],
+    ans: 1,
+    hint: "💡 1961年サリドマイド事件→1968年WHO国際医薬品モニタリング制度確立。日本もWHO加盟国として対応。",
+    exp: "<strong>1961年に起こったサリドマイド薬害事件を契機</strong>として、医薬品の安全性に関する問題を世界共通のものとして取り上げる気運が高まり、<strong>1968年、WHO加盟各国を中心に、各国自らが医薬品の副作用情報を収集・評価する体制（WHO国際医薬品モニタリング制度）が確立</strong>されました。日本の医薬品・医療機器等安全性情報報告制度はWHO加盟国の一員として日本が対応した安全対策に係る制度の一つです。"
+  },
+
+  // ── 医薬品副作用被害救済制度 ──
+  {
+    id: "ch5-18", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "医薬品副作用被害救済制度について正しいものはどれか？",
+    choices: [
+      "1945年から運営されている最も古い医薬品被害救済制度である",
+      "医薬品を適正に使用したにもかかわらず副作用による一定の健康被害が生じた場合に、医療費等の給付を行い、被害者の迅速な救済を図る制度で、1980年5月より運営が開始された",
+      "医療用医薬品のみが対象で、一般用医薬品は対象外",
+      "被害者が直接製薬企業に損害賠償を請求するための制度"
+    ],
+    ans: 1,
+    hint: "💡 救済制度＝適正使用にもかかわらず副作用被害が生じた場合の公的制度。1980年5月開始。一般用医薬品も対象。",
+    exp: "<strong>医薬品副作用被害救済制度</strong>は、<strong>医薬品（要指導医薬品および一般用医薬品を含む）を適正に使用したにもかかわらず副作用による一定の健康被害が生じた場合に、医療費等の給付を行い、被害者の迅速な救済を図る</strong>公的制度です。製薬企業の社会的責任に基づく制度として<strong>1980年5月より運営が開始</strong>されました。"
+  },
+  {
+    id: "ch5-19", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "医薬品副作用被害救済制度の給付の種類として正しいものはどれか？",
+    choices: [
+      "医療費・慰謝料・弁護士費用の3種類のみ",
+      "医療費・医療手当・障害年金・障害児養育年金・遺族年金・遺族一時金・葬祭料の7種類",
+      "入院費のみが給付の対象で、外来治療費は含まれない",
+      "給付には上限額がなく、かかった費用がすべて補償される"
+    ],
+    ans: 1,
+    hint: "💡 給付7種：医療費・医療手当・障害年金・障害児養育年金・遺族年金・遺族一時金・葬祭料。全部覚える！",
+    exp: "医薬品副作用被害救済制度の給付の種類としては、<strong>①医療費②医療手当③障害年金④障害児養育年金⑤遺族年金⑥遺族一時金⑦葬祭料</strong>の7種類があります。給付の種類によっては請求期限が定められており、その期限を過ぎた分については請求できません。医療費・医療手当の給付対象となるのは副作用による疾病が<strong>「入院治療を必要とする程度」</strong>の場合です。"
+  },
+  {
+    id: "ch5-20", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "医薬品副作用被害救済制度の救済給付の対象とならないものはどれか？",
+    choices: [
+      "適正に使用した一般用医薬品による副作用で入院が必要となった場合",
+      "殺虫剤（人体に直接使用するものを除く）・殺菌消毒剤（人体に直接使用するものを除く）・一般用検査薬・精製水・ワセリン等の一部日局収載医薬品による健康被害",
+      "要指導医薬品を適正に使用した場合の副作用被害",
+      "医療費と医療手当の両方を同時に請求すること"
+    ],
+    ans: 1,
+    hint: "💡 救済対象外：殺虫剤（人体直接使用除く）・殺菌消毒剤（人体直接除く）・一般用検査薬・精製水・ワセリン等。",
+    exp: "救済制度の対象とならない医薬品が定められており、要指導医薬品または一般用医薬品では、<strong>殺虫剤・殺鼠剤（人体に直接使用するものを除く）、殺菌消毒剤（人体に直接使用するものを除く）、一般用検査薬、一部の日局収載医薬品（精製水、ワセリン等）</strong>が対象外となっています。また、製品不良など製薬企業に損害賠償責任がある場合や、無承認無許可医薬品の使用による健康被害も救済制度の対象外です。"
+  },
+  {
+    id: "ch5-21", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "医療費・医療手当の請求期限について正しいものはどれか？",
+    choices: [
+      "医療費は10年以内、医療手当は5年以内",
+      "医療費は費用の支払いが行われたときから5年以内、医療手当は請求に係る医療が行われた日の属する月の翌月の初日から5年以内",
+      "どちらも請求期限なし",
+      "医療費・医療手当ともに3年以内"
+    ],
+    ans: 1,
+    hint: "💡 医療費・医療手当＝どちらも5年以内。障害年金・障害児養育年金は期限なし。",
+    exp: "給付の請求期限として、<strong>医療費は「費用の支払いが行われたときから5年以内」、医療手当は「請求に係る医療が行われた日の属する月の翌月の初日から5年以内」</strong>と定められています。一方、<strong>障害年金・障害児養育年金は請求期限なし</strong>です。遺族年金・遺族一時金・葬祭料は<strong>死亡のときから5年以内</strong>（ただし要件あり）です。"
+  },
+  {
+    id: "ch5-22", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "医薬品PLセンターについて正しいものはどれか？",
+    choices: [
+      "医薬品副作用被害救済制度と同じ機関が運営する制度である",
+      "医薬品副作用被害救済制度の対象とならないケースのうち製品不良など製薬企業に損害賠償責任がある場合に、裁判によらずに迅速な解決を図ることを目的とした機関で、平成7年7月にPL法施行と同時に開設された",
+      "外国の医薬品に関する苦情のみを取り扱う機関",
+      "裁判所に属する公的機関で、強制力を持つ決定を下すことができる"
+    ],
+    ans: 1,
+    hint: "💡 PLセンター＝製品不良で救済制度対象外のケース向け。PL法施行（平成7年7月）と同時に開設。裁判外の解決機関。",
+    exp: "<strong>医薬品PLセンター</strong>は、医薬品副作用被害救済制度の対象とならないケースのうち、<strong>製品不良など製薬企業に損害賠償責任がある場合</strong>に相談が推奨される機関です。消費者が医薬品・医薬部外品に関する苦情について製造販売元の企業と交渉するに当たって、<strong>公平・中立な立場で仲介や調整・あっせんを行い、裁判によらずに迅速な解決</strong>に導くことを目的として、<strong>平成7年7月のPL法の施行と同時に</strong>日本製薬団体連合会において開設されました。"
+  },
+  {
+    id: "ch5-23", chapter: 5, category: "医薬品副作用被害救済制度", tagClass: "tag-relief",
+    q: "生物由来製品感染等被害救済制度について正しいものはどれか？",
+    choices: [
+      "1980年の医薬品副作用被害救済制度の開始と同時に設立された",
+      "2002年の薬事法改正に際して創設され、2004年4月1日以降に生物由来製品を適正に使用したにもかかわらず感染等による疾病・障害・死亡が生じた場合に給付を行う制度",
+      "化学合成医薬品を対象とした制度である",
+      "製造販売業者からの拠出金が一切充てられない制度"
+    ],
+    ans: 1,
+    hint: "💡 生物由来製品感染等被害救済制度＝2002年薬事法改正で創設、2004年4月1日以降の事例が対象。",
+    exp: "<strong>生物由来製品感染等被害救済制度</strong>は、<strong>2002年の薬事法改正</strong>に際して創設され、<strong>2004年4月1日以降に生物由来製品を適正に使用したにもかかわらず、それを介して生じた感染等による疾病・障害または死亡</strong>について、医療費・障害年金・遺族年金等の給付を行うことなどにより、迅速な救済を図ることを目的とした制度です。"
+  },
+
+  // ── 主な安全対策（具体例）──
+  {
+    id: "ch5-24", chapter: 5, category: "主な安全対策の事例", tagClass: "tag-drug",
+    q: "アンプル入りかぜ薬の安全対策について正しいものはどれか？",
+    choices: [
+      "アンプル剤は吸収が遅いため安全性が高く、現在も販売されている",
+      "解熱鎮痛成分（アミノピリン・スルピリン）含有のアンプル入りかぜ薬による重篤な副作用（ショック）で死亡例が発生し、アンプル剤は他の剤形に比べて血中濃度が急速に高値に達するため通常用量でも副作用が出やすいことから、1965年に製品回収が要請された",
+      "アンプル剤は特に安全で、現在でも第二類医薬品として販売されている",
+      "アンプル入りかぜ薬は心臓への副作用が問題となり回収された"
+    ],
+    ans: 1,
+    hint: "💡 アンプル入りかぜ薬＝アミノピリン・スルピリン配合→ショックで死亡例→1965年回収要請。吸収が速い=血中濃度急上昇。",
+    exp: "解熱鎮痛成分として<strong>アミノピリン・スルピリン</strong>が配合されたアンプル入りかぜ薬の使用による重篤な副作用（ショック）で、1959年から1965年までの間に計38名の死亡例が発生しました。<strong>アンプル剤は他の剤形（錠剤・散剤等）に比べて吸収が速く、血中濃度が急速に高値に達するため、通常用量でも副作用を生じやすい</strong>ことが確認されたことから、<strong>1965年に製品の回収が要請</strong>されました。"
+  },
+  {
+    id: "ch5-25", chapter: 5, category: "主な安全対策の事例", tagClass: "tag-drug",
+    q: "小柴胡湯（しょうさいことう）による間質性肺炎の安全対策について正しいものはどれか？",
+    choices: [
+      "小柴胡湯は現在、間質性肺炎の治療薬として承認されている",
+      "小柴胡湯とインターフェロン製剤の併用例による間質性肺炎が報告されたことから1994年1月に使用上の注意が改訂され、その後も重篤事例が続いたことから1996年3月に緊急安全性情報の配布が指示された",
+      "小柴胡湯による間質性肺炎は軽症のみで、死亡例は報告されていない",
+      "現在、小柴胡湯はすべて販売禁止となっている"
+    ],
+    ans: 1,
+    hint: "💡 小柴胡湯＋インターフェロン＝間質性肺炎リスク。1994年1月改訂→1996年3月緊急安全性情報配布指示。",
+    exp: "小柴胡湯による間質性肺炎は1991年4月以降使用上の注意に記載されていましたが、<strong>インターフェロン製剤との併用例による間質性肺炎が報告されたことから、1994年1月、インターフェロン製剤との併用を禁忌とする旨の改訂がなされました</strong>。しかしその後も慢性肝炎患者が使用して間質性肺炎を発症し、死亡を含む重篤な転帰に至った例があったことから、<strong>1996年3月、厚生省（当時）より緊急安全性情報の配布が指示</strong>されました。"
+  },
+  {
+    id: "ch5-26", chapter: 5, category: "主な安全対策の事例", tagClass: "tag-drug",
+    q: "一般用かぜ薬による間質性肺炎の安全対策について正しいものはどれか？",
+    choices: [
+      "一般用かぜ薬と間質性肺炎の関連は科学的に否定されている",
+      "2003年5月までに一般用かぜ薬の使用によると疑われる間質性肺炎が計26例報告され、同年6月に一般用かぜ薬全般につき使用上の注意の改訂が指示された",
+      "一般用かぜ薬による間質性肺炎は特定の成分のみが原因で、その成分は既に販売禁止となっている",
+      "間質性肺炎はかぜの症状と全く異なるため、簡単に区別できる"
+    ],
+    ans: 1,
+    hint: "💡 2003年5月まで26例報告→同年6月、全般的に使用上の注意改訂指示。かぜ症状と区別しにくいのが特徴。",
+    exp: "<strong>2003年5月までに、一般用かぜ薬の使用によると疑われる間質性肺炎の発生事例が計26例報告</strong>されました。間質性肺炎は重篤な副作用であり、その<strong>初期症状はかぜの諸症状と区別が難しい</strong>ことを踏まえ、<strong>同年6月、一般用かぜ薬全般につき使用上の注意の改訂を指示</strong>することとなりました。「症状が悪化した場合には服用を中止して医師の診療を受ける」旨の注意喚起がなされることになりました。"
+  },
+  {
+    id: "ch5-27", chapter: 5, category: "主な安全対策の事例", tagClass: "tag-drug",
+    q: "塩酸フェニルプロパノールアミン（PPA）含有医薬品について正しいものはどれか？",
+    choices: [
+      "PPAは鎮痛成分として配合されており、現在も使用されている",
+      "PPAが鼻充血除去等を目的として配合されていたが、出血性脳卒中の発生リスクとの関連が報告されたことから、代替成分（プソイドエフェドリン塩酸塩等）への切替えが指示された",
+      "PPA含有医薬品は肝臓への副作用が問題となり回収された",
+      "PPAは現在も一部の医薬品に配合されており、使用上の注意の強化で対応している"
+    ],
+    ans: 1,
+    hint: "💡 PPA（塩酸フェニルプロパノールアミン）＝鼻炎用等に配合→出血性脳卒中リスク→PSE（プソイドエフェドリン）等への切替え指示。",
+    exp: "塩酸フェニルプロパノールアミン（PPA）は<strong>鼻充血や結膜充血の除去を目的</strong>として鼻炎用内服薬・かぜ薬等に配合されていました。2000年、米国において<strong>出血性脳卒中の発生リスクとの関連性が高い</strong>との報告がなされ、2003年8月までに日本でも脳出血等の副作用症例が複数報告されたことから、厚生労働省より<strong>代替成分としてプソイドエフェドリン塩酸塩（PSE）等への速やかな切替えが指示</strong>されました。"
+  },
+
+  // ── 製品表示 ──
+  {
+    id: "ch5-28", chapter: 5, category: "製品表示の読み方", tagClass: "tag-doc",
+    q: "医薬品の外箱等に記載される製品表示について正しいものはどれか？",
+    choices: [
+      "外箱には商品名と製造元のみ記載すればよい",
+      "外箱等には効能・効果、用法・用量等のほか、「してはいけないこと」の一部（副作用・事故等を回避するための記載）、添付文書の必読に関する事項、保管に関する注意事項等が記載されている",
+      "外箱への記載は任意であり、法的義務はない",
+      "すべての添付文書の記載内容が外箱にも全部記載されている"
+    ],
+    ans: 1,
+    hint: "💡 外箱にも重要事項を記載→購入前に確認できるよう。してはいけないこと・必読事項・保管注意等が記載される。",
+    exp: "医薬品の外箱等には、購入者が購入後に開封して添付文書を見て初めて「自分には不適当だった」とわかるといった事態を防ぐため、<strong>効能・効果、用法・用量、使用上の注意の「してはいけないこと」の項の一部（副作用や事故等を回避するための記載）、添付文書の必読に関する事項、保管に関する注意事項</strong>等が記載されています。"
+  },
+  {
+    id: "ch5-29", chapter: 5, category: "製品表示の読み方", tagClass: "tag-doc",
+    q: "アルコール含有内服液剤の外箱表示について正しいものはどれか？",
+    choices: [
+      "アルコール含有の有無は外箱には記載不要",
+      "1回服用量中0.1mLを超えるアルコールを含有する内服液剤（滋養強壮を目的とするもの）については、「アルコール含有○○mL以下」のようにアルコールを含有する旨及びその分量が記載されている",
+      "アルコール含有量は製薬企業の秘密で公開されない",
+      "アルコール含有内服液剤は一律に販売禁止とされている"
+    ],
+    ans: 1,
+    hint: "💡 1回服用量中0.1mL超のアルコール含有内服液剤（滋養強壮目的）→アルコール含有と分量を外箱に記載義務。",
+    exp: "1回服用量中<strong>0.1mLを超えるアルコールを含有する内服液剤（滋養強壮を目的とするもの）</strong>については、例えば<strong>「アルコール含有○○mL以下」のように、アルコールを含有する旨及びその分量が外箱等に記載</strong>されています。これは飲酒運転等の防止、薬との相互作用への注意喚起等を目的としています。"
+  },
+
+  // ── 適正使用のための啓発活動 ──
+  {
+    id: "ch5-30", chapter: 5, category: "適正使用の啓発活動", tagClass: "tag-act",
+    q: "「薬と健康の週間」について正しいものはどれか？",
+    choices: [
+      "毎年6月20日〜7月19日の1ヶ月間実施される",
+      "毎年10月17日〜23日の1週間を「薬と健康の週間」として、国・自治体・関係団体等による広報活動やイベント等が実施されている",
+      "製薬企業のみが実施する民間の啓発週間",
+      "インターネット上でのみ実施されるオンラインキャンペーン"
+    ],
+    ans: 1,
+    hint: "💡 薬と健康の週間＝毎年10月17日〜23日（1週間）。国・自治体・関係団体が実施。",
+    exp: "医薬品の特質及びその使用・取扱いについて正しい知識を広く生活者に浸透させることにより、保健衛生の維持向上に貢献することを目的として、<strong>毎年10月17日〜23日の1週間を「薬と健康の週間」</strong>として、国・自治体・関係団体等による広報活動やイベント等が実施されています。"
+  },
+  {
+    id: "ch5-31", chapter: 5, category: "適正使用の啓発活動", tagClass: "tag-act",
+    q: "「ダメ。ゼッタイ。」普及運動について正しいものはどれか？",
+    choices: [
+      "毎年10月17日〜23日の1週間実施される薬物乱用防止キャンペーン",
+      "「6・26国際麻薬乱用撲滅デー」を普及するため、毎年6月20日〜7月19日までの1ヶ月間、国・自治体・関係団体等により実施される",
+      "成人のみを対象とした啓発活動である",
+      "違法薬物のみを対象とし、一般用医薬品の乱用は扱わない"
+    ],
+    ans: 1,
+    hint: "💡 ダメ。ゼッタイ。＝6月20日〜7月19日（1ヶ月）。6・26国際麻薬乱用撲滅デーにちなむ。一般用医薬品も対象。",
+    exp: "<strong>「ダメ。ゼッタイ。」普及運動</strong>は、「6・26国際麻薬乱用撲滅デー」を広く普及し、薬物乱用防止を一層推進するため、<strong>毎年6月20日〜7月19日までの1ヶ月間</strong>、国・自治体・関係団体等により実施されています。薬物乱用は違法薬物だけでなく<strong>一般用医薬品によっても生じ得る</strong>とされており、小中学生のうちからの啓発が重要とされています。"
+  },
+  {
+    id: "ch5-32", chapter: 5, category: "適正使用の啓発活動", tagClass: "tag-act",
+    q: "登録販売者に期待されるセルフメディケーション支援について正しいものはどれか？",
+    choices: [
+      "登録販売者は販売のみを行えばよく、情報提供や啓発活動への参加は義務ではない",
+      "登録販売者は薬剤師とともに一般用医薬品の販売に従事する専門家として、適切なセルフメディケーションの普及定着・医薬品の適正使用推進のための啓発活動に積極的に参加・協力することが期待される",
+      "一般の生活者が自己判断で医薬品を使用するため、専門家の情報提供は不要",
+      "セルフメディケーション支援は薬剤師のみが行う業務"
+    ],
+    ans: 1,
+    hint: "💡 登録販売者＝薬剤師と並ぶ専門家として、セルフメディケーション普及や適正使用推進の啓発活動への積極参加が期待される。",
+    exp: "登録販売者においては、<strong>薬剤師とともに一般用医薬品の販売等に従事する医薬関係者（専門家）として、適切なセルフメディケーションの普及定着、医薬品の適正使用の推進のため、こうした活動に積極的に参加、協力することが期待</strong>されています。また、一般の生活者に対して科学的な根拠に基づいた正確なアドバイスを与え、セルフメディケーションを適切に支援することも求められています。"
+  },
+
+  // ── 再審査制度・情報提供 ──
+  {
+    id: "ch5-33", chapter: 5, category: "安全性情報・情報収集", tagClass: "tag-safety",
+    q: "一般用医薬品の再審査制度について正しいものはどれか？",
+    choices: [
+      "すべての一般用医薬品に再審査制度が適用される",
+      "既存の医薬品と明らかに異なる有効成分が配合されたものについては、10年を超えない範囲で承認時に定める一定期間（概ね8年）、承認後の使用成績等を製造販売業者等が集積し厚生労働省へ提出する",
+      "再審査制度は医療用医薬品のみに適用される",
+      "再審査期間は一律5年と定められている"
+    ],
+    ans: 1,
+    hint: "💡 再審査制度：既存と明らかに異なる有効成分配合→10年以内（概ね8年）の期間、使用成績等を集積・提出。",
+    exp: "一般用医薬品に関して、<strong>既存の医薬品と明らかに異なる有効成分が配合されたものについては、10年を超えない範囲で厚生労働大臣が承認時に定める一定期間（概ね8年）、承認後の使用成績等を製造販売業者等が集積し、厚生労働省へ提出する制度（再審査制度）</strong>が適用されます。また、医療用医薬品でOTCに初めて配合されたものは要指導医薬品に指定され、承認条件として概ね3年の安全性調査が求められます。"
+  },
+  {
+    id: "ch5-34", chapter: 5, category: "製品表示の読み方", tagClass: "tag-doc",
+    q: "医療用医薬品の添付文書の電子化について正しいものはどれか？",
+    choices: [
+      "令和3年8月1日から、一般用医薬品も紙の添付文書の同梱が廃止された",
+      "令和3年8月1日から医療用医薬品への紙の添付文書の同梱が廃止され、容器・被包にバーコードまたは二次元コードを記載することでPMDAホームページの最新情報にアクセスできる。一般用医薬品は引き続き紙の添付文書が同梱される",
+      "すべての医薬品で電子添付文書に一本化された",
+      "電子添付文書は薬剤師のみがアクセスできる"
+    ],
+    ans: 1,
+    hint: "💡 令和3年8月1日〜：医療用＝電子化（QRコード等）。一般用・要指導＝引き続き紙の添付文書同梱。",
+    exp: "<strong>令和3年8月1日から、医療用医薬品への紙の添付文書の同梱が廃止</strong>され、医薬品の容器・被包に当該情報を入手するために必要な符号（バーコードまたは二次元コード）を記載することが求められるようになりました。スマートフォン等で読み取ることでPMDAホームページの最新添付文書にアクセスできます。一方、<strong>一般用医薬品等の消費者が直接購入する製品は、添付文書がある場合は引き続き紙の添付文書が同梱</strong>されています。"
+  },
+  {
+    id: "ch5-35", chapter: 5, category: "副作用報告制度", tagClass: "tag-safety",
+    q: "副作用被害救済制度の請求に必要な書類として正しいものはどれか？",
+    choices: [
+      "被害者本人の申告書のみで請求できる",
+      "医師の診断書、受診証明書などのほか、その医薬品を販売等した薬局開設者・医薬品の販売業者が作成した販売証明書等が必要となる",
+      "救済給付の請求に書類は不要で口頭で申請できる",
+      "弁護士が作成した陳述書のみで請求可能"
+    ],
+    ans: 1,
+    hint: "💡 請求に必要：医師の診断書＋受診証明書＋販売証明書（薬局・販売業者が作成）等。販売者の協力が必要。",
+    exp: "要指導医薬品または一般用医薬品の使用による副作用被害への救済給付の請求に当たっては、<strong>医師の診断書、要した医療費を証明する書類（受診証明書）などのほか、その医薬品を販売等した薬局開設者・医薬品の販売業者が作成した販売証明書等が必要</strong>となります。医薬品の販売等に従事する専門家においては、<strong>販売証明書の発行につき円滑な対応を図る必要</strong>があります。"
+  }
+];
+
+// ============================
+// 章設定
+// ============================
+const CHAPTER_INFO = {
+  1: { title: '第1章', subtitle: '医薬品に共通する特性と基本的な知識', storageKey: 'stingy_ch1', cls: 'ch1', desc: '第1章の全30問をランダムに出題します' },
+  2: { title: '第2章', subtitle: '人体の働きと医薬品',                    storageKey: 'stingy_ch2', cls: 'ch2', desc: '第2章の全30問をランダムに出題します' },
+  3: { title: '第3章', subtitle: '主な医薬品とその作用',                  storageKey: 'stingy_ch3', cls: 'ch3', desc: '第3章の全40問をランダムに出題します' },
+  4: { title: '第4章', subtitle: '薬事関係法規・制度',                    storageKey: 'stingy_ch4', cls: 'ch4', desc: '第4章の全35問をランダムに出題します' },
+  5: { title: '第5章', subtitle: '医薬品の適正使用と安全対策',            storageKey: 'stingy_ch5', cls: 'ch5', desc: '第5章の全35問をランダムに出題します' },
+  all:{ title: '総合モード', subtitle: '全170問シャッフル',                storageKey: 'stingy_all', cls: 'all', desc: '全170問をランダムに出題します' }
+};
+
+// ============================
+// 状態
+// ============================
+let currentChapter = null;  // 1〜5 または 'all'
+let currentQueue = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let sessionWrong = [];
+
+// 苦手リスト（章ごとに独立）
+function loadStingy(key) {
+  return JSON.parse(localStorage.getItem(key) || '[]');
+}
+function saveStingy(key, list) {
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+// ============================
+// 画面遷移
+// ============================
+function showOnly(id) {
+  ['top-screen', 'mode-screen', 'quiz-screen', 'result-screen', 'stats-bar'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = (s === id) ? (s === 'stats-bar' ? 'flex' : 'block') : 'none';
+  });
+}
+
+function applyTheme(cls) {
+  document.body.classList.remove('ch1','ch2','ch3','ch4','ch5','all');
+  document.body.classList.add(cls);
+}
+
+function updateTopScreen() {
+  document.getElementById('top-stingy-1').textContent   = loadStingy('stingy_ch1').length;
+  document.getElementById('top-stingy-2').textContent   = loadStingy('stingy_ch2').length;
+  document.getElementById('top-stingy-3').textContent   = loadStingy('stingy_ch3').length;
+  document.getElementById('top-stingy-4').textContent   = loadStingy('stingy_ch4').length;
+  document.getElementById('top-stingy-5').textContent   = loadStingy('stingy_ch5').length;
+  document.getElementById('top-stingy-all').textContent = loadStingy('stingy_all').length;
+}
+
+function backToTop() {
+  currentChapter = null;
+  applyTheme('all');
+  document.getElementById('header-title').textContent = '統合クイズ';
+  document.getElementById('header-sub').textContent   = '全5章 + 総合モード';
+  showOnly('top-screen');
+  updateTopScreen();
+}
+
+function enterChapter(ch) {
+  currentChapter = ch;
+  const info = CHAPTER_INFO[ch];
+  applyTheme(info.cls);
+  document.getElementById('header-title').textContent = info.title;
+  document.getElementById('header-sub').textContent   = info.subtitle;
+  document.getElementById('all-mode-desc').textContent = info.desc;
+
+  // 苦手集中モードの状態を更新
+  const stingyList = loadStingy(info.storageKey);
+  const btn = document.getElementById('stingy-mode-btn');
+  document.getElementById('stingy-count-badge').textContent = stingyList.length + '問';
+  if (stingyList.length === 0) {
+    btn.classList.add('disabled');
+  } else {
+    btn.classList.remove('disabled');
+  }
+  showOnly('mode-screen');
+}
+
+function backToMenu() {
+  if (currentChapter == null) {
+    backToTop();
+    return;
+  }
+  enterChapter(currentChapter);
+}
+
+// ============================
+// クイズ
+// ============================
+function startQuiz(mode) {
+  if (currentChapter == null) return;
+  const info = CHAPTER_INFO[currentChapter];
+  const stingyList = loadStingy(info.storageKey);
+
+  // 章のソース問題集合
+  let pool;
+  if (currentChapter === 'all') {
+    pool = allQuestions;
+  } else {
+    pool = allQuestions.filter(q => q.chapter === currentChapter);
+  }
+
+  if (mode === 'stingy') {
+    if (stingyList.length === 0) return;
+    currentQueue = pool.filter(q => stingyList.includes(q.id));
+  } else {
+    currentQueue = [...pool];
+  }
+  currentQueue = currentQueue.sort(() => Math.random() - 0.5);
+  currentIndex = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  sessionWrong = [];
+
+  document.getElementById('stats-bar').style.display = 'flex';
+  document.getElementById('top-screen').style.display = 'none';
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentIndex >= currentQueue.length) { showResult(); return; }
+  const q = currentQueue[currentIndex];
+  const info = CHAPTER_INFO[currentChapter];
+  const stingyList = loadStingy(info.storageKey);
+
+  updateStats();
+
+  // 総合モードのときは「(第N章) カテゴリ」を表示
+  const chPrefix = (currentChapter === 'all') ? `第${q.chapter}章・` : '';
+  document.getElementById('q-num').textContent = `Q${currentIndex + 1} / ${currentQueue.length}（${chPrefix}${q.category}）`;
+
+  const tagEl = document.getElementById('q-tag');
+  tagEl.textContent = q.category;
+  tagEl.className = 'q-tag ' + q.tagClass;
+
+  const stingyTag = document.getElementById('stingy-tag');
+  stingyTag.style.display = stingyList.includes(q.id) ? 'inline' : 'none';
+
+  document.getElementById('question-text').textContent = q.q;
+
+  const hintArea = document.getElementById('hint-area');
+  if (q.hint) {
+    hintArea.innerHTML = `<div class="hint-box"><div class="hint-title">覚え方のヒント</div>${q.hint}</div>`;
+  } else {
+    hintArea.innerHTML = '';
+  }
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  let selectedIdx = null;
+
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${labels[i]}</span>${c}`;
+    btn.onclick = () => {
+      if (selectedIdx === i) {
+        selectAnswer(i, q);
+      } else {
+        selectedIdx = i;
+        document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const existing = document.getElementById('confirm-btn');
+        if (existing) existing.remove();
+        const confirmBtn = document.createElement('button');
+        confirmBtn.id = 'confirm-btn';
+        confirmBtn.className = 'confirm-btn';
+        confirmBtn.textContent = '✓ これで確定する';
+        confirmBtn.onclick = () => selectAnswer(selectedIdx, q);
+        choicesEl.appendChild(confirmBtn);
+      }
+    };
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('explanation').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideIn 0.3s ease';
+}
+
+function selectAnswer(idx, q) {
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const info = CHAPTER_INFO[currentChapter];
+  const stingyList = loadStingy(info.storageKey);
+
+  const isCorrect = idx === q.ans;
+  buttons[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) {
+    buttons[q.ans].classList.add('correct');
+    wrongCount++;
+    sessionWrong.push(q.id);
+    if (!stingyList.includes(q.id)) {
+      stingyList.push(q.id);
+      saveStingy(info.storageKey, stingyList);
+    }
+  } else {
+    correctCount++;
+  }
+
+  const expEl = document.getElementById('explanation');
+  expEl.style.display = 'block';
+  expEl.innerHTML = `
+    <div class="result-badge ${isCorrect ? 'ok' : 'ng'}">
+      ${isCorrect ? '✅ 正解！' : `❌ 不正解　正解は「${['A','B','C','D'][q.ans]}：${q.choices[q.ans]}」`}
+    </div>
+    ${q.exp}
+  `;
+
+  updateStats();
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+  if (currentIndex >= currentQueue.length - 1) {
+    nextBtn.textContent = '結果を見る →';
+    nextBtn.className = 'next-btn accent';
+  } else {
+    nextBtn.textContent = '次の問題へ →';
+    nextBtn.className = 'next-btn';
+  }
+}
+
+function nextQuestion() { currentIndex++; showQuestion(); }
+
+function updateStats() {
+  const info = CHAPTER_INFO[currentChapter];
+  const stingyList = loadStingy(info.storageKey);
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('wrong-count').textContent = wrongCount;
+  document.getElementById('stingy-count-bar').textContent = stingyList.length;
+  const total = currentQueue.length;
+  const done = currentIndex;
+  document.getElementById('progress-label').textContent = `${done} / ${total}`;
+  document.getElementById('progress-fill').style.width = total > 0 ? (done / total * 100) + '%' : '0%';
+}
+
+function showResult() {
+  const info = CHAPTER_INFO[currentChapter];
+  const stingyList = loadStingy(info.storageKey);
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('stats-bar').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const total = currentQueue.length;
+  const pct = Math.round(correctCount / total * 100);
+  document.getElementById('score-circle').textContent = pct + '%';
+
+  let title, detail;
+  if (pct >= 90) { title = '素晴らしい！🎉'; detail = 'ほぼ完璧です。自信を持って！'; }
+  else if (pct >= 70) { title = 'よくできました！'; detail = '苦手問題を中心に復習しましょう。'; }
+  else if (pct >= 50) { title = 'もう少し！'; detail = '苦手問題を繰り返し練習してみましょう。'; }
+  else { title = 'ファイト！'; detail = '基礎から丁寧に確認していきましょう。'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-detail').textContent = `${total}問中 ${correctCount}問正解（${wrongCount}問不正解）　${detail}`;
+
+  const stingyNotice = document.getElementById('stingy-notice');
+  const retryBtn = document.getElementById('retry-stingy-btn');
+  if (sessionWrong.length > 0) {
+    stingyNotice.style.display = 'block';
+    document.getElementById('stingy-notice-text').textContent =
+      `今回 ${sessionWrong.length} 問が${info.title}の苦手リストに追加されました。苦手問題は現在 ${stingyList.length} 問あります。`;
+    retryBtn.style.display = 'block';
+  } else {
+    stingyNotice.style.display = 'none';
+    retryBtn.style.display = stingyList.length > 0 ? 'block' : 'none';
+  }
+}
+
+// ============================
+// 初期化
+// ============================
+applyTheme('all');
+updateTopScreen();
+</script>
+</body>
+</html>
